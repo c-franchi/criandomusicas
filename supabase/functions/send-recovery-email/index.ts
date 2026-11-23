@@ -1,3 +1,4 @@
+import { localizeEmail } from '../_shared/emailLocalize.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "https://esm.sh/resend@4.1.2";
@@ -13,6 +14,7 @@ const corsHeaders = {
 interface RecoveryEmailRequest {
   email: string;
   redirectUrl: string;
+  language?: string;
 }
 
 const handler = async (req: Request): Promise<Response> => {
@@ -22,7 +24,7 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { email, redirectUrl }: RecoveryEmailRequest = await req.json();
+    const { email, redirectUrl, language }: RecoveryEmailRequest = await req.json();
 
     console.log("Processing recovery email request for:", email);
     console.log("Redirect URL:", redirectUrl);
@@ -156,8 +158,8 @@ const handler = async (req: Request): Promise<Response> => {
       from: "Criando Músicas <noreply@criandomusicas.com.br>",
       replyTo: "contato@criandomusicas.com.br",
       to: [email],
-      subject: "Redefinir sua senha - Criando Músicas",
-      html: emailHtml,
+      subject: localizeEmail("Redefinir sua senha - Criando Músicas", language),
+      html: localizeEmail(emailHtml, language),
     });
 
     console.log("Recovery email sent successfully:", emailResponse);

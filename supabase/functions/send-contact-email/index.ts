@@ -1,3 +1,4 @@
+import { localizeEmail } from '../_shared/emailLocalize.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "npm:resend@2.0.0";
 import { escapeHtml } from '../_shared/html.ts';
@@ -14,6 +15,7 @@ interface ContactRequest {
   name: string;
   email: string;
   subject: string;
+  language?: string;
   message: string;
 }
 
@@ -24,7 +26,7 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
-    const { name, email, subject, message }: ContactRequest = await req.json();
+    const { name, email, subject, message, language }: ContactRequest = await req.json();
 
     // Validate required fields
     if (!name || !email || !subject || !message) {
@@ -114,8 +116,8 @@ const handler = async (req: Request): Promise<Response> => {
       from: "Criando Músicas <noreply@criandomusicas.com.br>",
       to: [email],
       reply_to: "contato@criandomusicas.com.br",
-      subject: "Recebemos sua mensagem! 🎵",
-      html: `
+      subject: localizeEmail("Recebemos sua mensagem! 🎵", language),
+      html: localizeEmail(`
         <!DOCTYPE html>
         <html>
         <head>
@@ -169,7 +171,7 @@ const handler = async (req: Request): Promise<Response> => {
           </div>
         </body>
         </html>
-      `,
+      `, language),
     });
 
     return new Response(JSON.stringify({ success: true }), {

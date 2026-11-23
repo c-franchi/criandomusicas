@@ -1,3 +1,4 @@
+import { localizeEmail } from '../_shared/emailLocalize.ts';
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "https://esm.sh/resend@4.1.2";
 import { escapeHtml } from '../_shared/html.ts';
@@ -17,6 +18,7 @@ const logStep = (step: string, details?: Record<string, unknown>) => {
 interface WelcomeEmailRequest {
   email: string;
   userName: string;
+  language?: string;
 }
 
 const generateWelcomeEmailHtml = (userName: string): string => {
@@ -162,13 +164,13 @@ serve(async (req) => {
 
     logStep("Sending welcome email");
 
-    const html = generateWelcomeEmailHtml(data.userName);
+    const html = localizeEmail(generateWelcomeEmailHtml(data.userName), data.language);
 
     const emailResponse = await resend.emails.send({
       from: "Criando Músicas <noreply@criandomusicas.com.br>",
       replyTo: "contato@criandomusicas.com.br",
       to: [data.email],
-      subject: "🎵 Bem-vindo ao Criando Músicas!",
+      subject: localizeEmail("🎵 Bem-vindo ao Criando Músicas!", data.language),
       html,
     });
 

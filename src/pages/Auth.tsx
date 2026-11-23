@@ -23,7 +23,7 @@ const getInitialResetMode = () => {
 const Auth = () => {
   const { user, loading: authLoading, signIn, signUp, isRecoverySession } = useAuth();
   const { toast } = useToast();
-  const { t } = useTranslation('auth');
+  const { t, i18n } = useTranslation('auth');
   const { t: tCommon } = useTranslation('common');
   const [searchParams] = useSearchParams();
   const redirectDestination = safeAuthDestination(searchParams.get('redirect'));
@@ -242,7 +242,7 @@ const Auth = () => {
         // Send welcome email
         try {
           await supabase.functions.invoke('send-welcome-email', {
-            body: { email, userName: name }
+            body: { email, userName: name, language: i18n.language }
           });
         } catch (emailError) {
           console.error('Failed to send welcome email:', emailError);
@@ -316,6 +316,7 @@ const Auth = () => {
         body: {
           email,
           redirectUrl: `${window.location.origin}/auth`,
+          language: i18n.language,
         },
       });
 
