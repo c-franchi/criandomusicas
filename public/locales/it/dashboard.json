@@ -68,7 +68,8 @@
     "quickCreate": "Crea Veloce",
     "createVocal": "Crea Canzone Vocale",
     "createInstrumental": "Crea Strumentale",
-    "createCustomLyric": "Ho Già il Testo"
+    "createCustomLyric": "Ho Già il Testo",
+    "createAudio": "Crea con audio"
   },
   "deleteDialog": {
     "title": "Eliminare ordine?",
@@ -378,6 +379,63 @@
     "musicalStyleConfigured": "Stile musicale configurato",
     "musicProductionSoon": "Produzione musicale (prossimamente)",
     "goToDashboard": "Vai al Pannello",
-    "produceMusicSoon": "Produci Musica (Prossimamente)"
+    "produceMusicSoon": "Produci Musica (Prossimamente)",
+    "editableNotice": "✏️ Testo modificabile — clicca sul testo per cambiarlo",
+    "editableNoticeDesc": "Modifica parole, frasi o versi direttamente. Le modifiche saranno salvate all'approvazione.",
+    "editLyricPlaceholder": "Modifica il testo direttamente qui...",
+    "clickToEditBelow": "Selezionato — modifica qui sotto prima di approvare",
+    "finetuneTitle": "Rifinisci il testo selezionato",
+    "finetuneDescription": "Modifica il testo qui sotto per piccoli ritocchi prima di inviarlo in produzione",
+    "redirectingToDashboard": "Reindirizzamento al pannello tra 3 secondi..."
+  },
+  "receivedCredits": {
+    "accepted": "Credito ricevuto!",
+    "acceptedDesc": "Il credito è stato aggiunto al tuo account.",
+    "errorTitle": "Errore durante l'accettazione",
+    "errorDesc": "Riprova o contatta l'assistenza.",
+    "youHave": "Hai",
+    "creditPending": "credito in attesa",
+    "creditsPending": "crediti in attesa",
+    "fromUser": "Da: {{name}}",
+    "fromSomeone": "Qualcuno ti ha inviato dei crediti",
+    "view": "Vedi",
+    "credit": "credito",
+    "credits": "crediti",
+    "from": "Da:",
+    "code": "Codice:",
+    "accept": "Accetta"
+  },
+  "review": {
+    "updated": "Recensione aggiornata!",
+    "updatedDesc": "Grazie per aver aggiornato il tuo feedback",
+    "submitted": "Recensione inviata!",
+    "thankYou": "Grazie mille per il tuo feedback! 💜",
+    "error": "Errore nell'invio della recensione",
+    "tryAgain": "Riprova più tardi",
+    "thankYouTitle": "Grazie per la tua recensione!",
+    "feedbackImportant": "Il tuo feedback è molto importante per noi",
+    "profilePromptTitle": "Completa il tuo profilo!",
+    "profilePromptDesc": "Aggiungi una foto e un nome perché la tua recensione appaia completa nella home.",
+    "goToProfile": "Completa profilo",
+    "editTitle": "Modifica recensione",
+    "title": "Valuta la tua canzone",
+    "rateQuestion": "Come valuti la tua canzone?",
+    "ratingLabels": {
+      "click": "Clicca per valutare",
+      "1": "Da migliorare",
+      "2": "Discreta",
+      "3": "Buona",
+      "4": "Molto buona!",
+      "5": "Fantastica! 🎉"
+    },
+    "commentLabel": "Lascia un commento (facoltativo)",
+    "commentPlaceholder": "Raccontaci cosa ne pensi della tua canzone...",
+    "characters": "caratteri",
+    "publicLabel": "Consenti di mostrare pubblicamente la mia recensione",
+    "sampleLabel": "Consenti l'uso della mia canzone come esempio sulla piattaforma",
+    "sampleDesc": "La tua canzone potrà ispirare altri clienti",
+    "submitting": "Invio in corso...",
+    "update": "Aggiorna recensione",
+    "submit": "Invia recensione"
   }
 }

@@ -344,5 +344,6 @@
     "formats": "JPG, PNG o WEBP • Máx. 10MB",
     "asIs": "La imagen se usará tal cual para la portada.",
     "enhance": "La IA mejorará la imagen para crear una portada artística."
-  }
+  },
+  "cancel": "Cancelar"
 }

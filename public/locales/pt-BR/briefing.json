@@ -685,7 +685,21 @@
     "almostThere": "Quase lá!",
     "inProduction": "Música em produção!",
     "deliveryNotice": "Você receberá sua música em até 12 horas. Acompanhe no dashboard.",
-    "deliveryTime": "Sua música será entregue em até 12 horas ⏰"
+    "deliveryTime": "Sua música será entregue em até 12 horas ⏰",
+    "helpTour": "Ver tutorial",
+    "stopRecording": "Parar gravação",
+    "recordAudio": "Ditar texto",
+    "stopRecord": "Parar",
+    "record": "Ditar",
+    "charLimitReached": "Você atingiu o limite de 500 caracteres. Para textos maiores, use o modo completo!",
+    "copied": "Copiado!",
+    "copyAndSwitch": "Copiar texto e ir para modo completo",
+    "noTitleConfirm": {
+      "title": "Criar música sem título?",
+      "description": "Você não definiu um nome para sua música. Deseja que a IA gere um título automaticamente?",
+      "cancel": "Voltar e adicionar título",
+      "confirm": "Sim, gerar automaticamente"
+    }
   },
   "noCreditModal": {
     "title": "Créditos insuficientes",

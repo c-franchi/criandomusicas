@@ -19,7 +19,9 @@
     "customLyric": "Testo Proprio",
     "instrumental": "Strumentale",
     "personalizedMusic": "Musica Personalizzata",
-    "toDefine": "Da definire"
+    "toDefine": "Da definire",
+    "instrumentalWarningTitle": "Stai ordinando una canzone STRUMENTALE",
+    "instrumentalWarningBody": "Questa canzone avrà SOLO strumenti — niente testo, voce o canto. Se vuoi omaggiare qualcuno con un messaggio cantato, torna indietro e scegli \"Canzone cantata\"."
   },
   "credits": {
     "title": "Usa Credito Disponibile",

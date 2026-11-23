@@ -685,7 +685,21 @@
     "almostThere": "Almost there!",
     "inProduction": "Music in production!",
     "deliveryNotice": "You will receive your music within 12 hours. Track it on the dashboard.",
-    "deliveryTime": "Your music will be delivered within 12 hours ⏰"
+    "deliveryTime": "Your music will be delivered within 12 hours ⏰",
+    "helpTour": "View tutorial",
+    "stopRecording": "Stop recording",
+    "recordAudio": "Dictate text",
+    "stopRecord": "Stop",
+    "record": "Dictate",
+    "charLimitReached": "You reached the 500-character limit. For longer texts, use the full mode!",
+    "copied": "Copied!",
+    "copyAndSwitch": "Copy text and go to full mode",
+    "noTitleConfirm": {
+      "title": "Create song without a title?",
+      "description": "You haven't named your song. Should the AI generate a title automatically?",
+      "cancel": "Go back and add a title",
+      "confirm": "Yes, generate automatically"
+    }
   },
   "noCreditModal": {
     "title": "Insufficient credits",
