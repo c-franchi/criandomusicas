@@ -47,7 +47,9 @@
     "back": "Voltar",
     "confirm": "Confirmar",
     "edit": "Editar",
-    "optional": "(opcional)"
+    "optional": "(opcional)",
+    "createTitle": "Crie sua música",
+    "previousQuestion": "Voltar à pergunta anterior"
   },
   "steps": {
     "isInstrumental": {

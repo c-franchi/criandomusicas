@@ -47,7 +47,9 @@
     "back": "Back",
     "confirm": "Confirm",
     "edit": "Edit",
-    "optional": "(optional)"
+    "optional": "(optional)",
+    "createTitle": "Create your song",
+    "previousQuestion": "Back to the previous question"
   },
   "steps": {
     "isInstrumental": {

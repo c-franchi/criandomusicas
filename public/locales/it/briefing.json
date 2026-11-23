@@ -47,7 +47,9 @@
     "back": "Indietro",
     "confirm": "Conferma",
     "edit": "Modifica",
-    "optional": "(opzionale)"
+    "optional": "(opzionale)",
+    "createTitle": "Crea la tua canzone",
+    "previousQuestion": "Torna alla domanda precedente"
   },
   "steps": {
     "isInstrumental": {

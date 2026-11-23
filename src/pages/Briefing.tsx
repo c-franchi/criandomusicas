@@ -305,6 +305,7 @@ const Briefing = () => {
   const [showCustomInstrumentInput, setShowCustomInstrumentInput] = useState(false);
   const [customInstrumentValue, setCustomInstrumentValue] = useState("");
   const [stepHistory, setStepHistory] = useState<number[]>([]);
+  const msgLenHistory = useRef<number[]>([]);
   const [showWhatsAppModal, setShowWhatsAppModal] = useState(false);
   const [pendingInstrumentalConfirm, setPendingInstrumentalConfirm] = useState<null | { option: { id: string; label: string; description?: string } }>(null);
   const [pendingFinish, setPendingFinish] = useState(false);
@@ -1328,7 +1329,11 @@ const Briefing = () => {
           : [{ id: "piano", label: t('steps.instruments.piano', '🎹 Piano/Keyboard') }];
       }
       
-      setMessages(prev => [...prev, newMsg]);
+      setMessages(prev => {
+        const last = prev[prev.length - 1];
+        if (last?.type === 'bot' && last.field === newMsg.field && last.content === newMsg.content) return prev;
+        return [...prev, newMsg];
+      });
     }, 800);
   };
 
@@ -1545,29 +1550,25 @@ const Briefing = () => {
   };
 
   const handleGoBack = () => {
-    if (stepHistory.length === 0) return;
-    
-    // Remover a última mensagem do bot e a resposta do usuário
-    setMessages(prev => {
-      const newMessages = [...prev];
-      // Remover últimas 2 mensagens (resposta + pergunta atual se existir)
-      if (newMessages.length >= 2) {
-        newMessages.pop();
-        newMessages.pop();
-      }
-      return newMessages;
-    });
-    
+    if (stepHistory.length === 0 || isTyping) return;
     const previousStep = stepHistory[stepHistory.length - 1];
+    const keepLength = msgLenHistory.current.pop();
     setStepHistory(prev => prev.slice(0, -1));
-    setCurrentStep(previousStep);
     setShowCustomStyleInput(false);
-    setSelectedSuggestions([]);
-    setSelectedInstruments([]);
-    
-    setTimeout(() => {
-      addBotMessage(chatFlow[previousStep]);
-    }, 300);
+    setShowConfirmation(false);
+    const field = chatFlow[previousStep]?.field as keyof BriefingFormData | undefined;
+    const value = field ? formData[field] : undefined;
+    setSelectedSuggestions(Array.isArray(value) ? (value as string[]) : []);
+    setSelectedInstruments([...(formData.instruments || [])]);
+    setInputValue(typeof value === 'string' ? value : '');
+    if (typeof keepLength === 'number' && keepLength > 0) {
+      setMessages(prev => prev.slice(0, keepLength));
+      setCurrentStep(previousStep);
+    } else {
+      setMessages(prev => prev.slice(0, Math.max(0, prev.length - 2)));
+      setCurrentStep(previousStep);
+      setTimeout(() => addBotMessage(chatFlow[previousStep]), 300);
+    }
   };
 
   // Voltar do cabeçalho: durante edição volta para a confirmação; sem histórico pede confirmação antes de sair
@@ -1654,7 +1655,7 @@ const Briefing = () => {
         hasCustomLyric
       }));
       addUserMessage(displayValue);
-      setStepHistory(prev => [...prev, currentStep]);
+      setStepHistory(prev => [...prev, currentStep]); msgLenHistory.current.push(messages.length);
       
       const nextStep = getNextStep(currentStep, { ...formData, isInstrumental, hasCustomLyric });
       setCurrentStep(nextStep);
@@ -1673,7 +1674,7 @@ const Briefing = () => {
       const hasStylePrompt = option.id === 'yes';
       setFormData(prev => ({ ...prev, hasCustomStylePrompt: hasStylePrompt }));
       addUserMessage(displayValue);
-      setStepHistory(prev => [...prev, currentStep]);
+      setStepHistory(prev => [...prev, currentStep]); msgLenHistory.current.push(messages.length);
       
       const updatedFormData = { ...formData, hasCustomStylePrompt: hasStylePrompt };
       
@@ -1703,7 +1704,7 @@ const Briefing = () => {
         monologuePosition: isJingle ? 'outro' : (isMonologo ? 'full' : '') // Monólogo full para chamadas
       }));
       addUserMessage(displayValue);
-      setStepHistory(prev => [...prev, currentStep]);
+      setStepHistory(prev => [...prev, currentStep]); msgLenHistory.current.push(messages.length);
       
       const updatedFormData = { 
         ...formData, 
@@ -1738,7 +1739,7 @@ const Briefing = () => {
         monologuePosition: isSomenteMonologo ? 'full' : (hasSpokenParts ? 'bridge' : '')
       }));
       addUserMessage(displayValue);
-      setStepHistory(prev => [...prev, currentStep]);
+      setStepHistory(prev => [...prev, currentStep]); msgLenHistory.current.push(messages.length);
       
       const updatedFormData = { 
         ...formData, 
@@ -1772,7 +1773,7 @@ const Briefing = () => {
         monologuePosition: 'intro' // Monologue at the start for reverent opening
       }));
       addUserMessage(displayValue);
-      setStepHistory(prev => [...prev, currentStep]);
+      setStepHistory(prev => [...prev, currentStep]); msgLenHistory.current.push(messages.length);
       
       const updatedFormData = { 
         ...formData, 
@@ -1805,7 +1806,7 @@ const Briefing = () => {
     }
 
     addUserMessage(displayValue);
-    setStepHistory(prev => [...prev, currentStep]);
+    setStepHistory(prev => [...prev, currentStep]); msgLenHistory.current.push(messages.length);
 
     const updatedFormData = field === 'autoGenerateName' 
       ? { ...formData, autoGenerateName: option.id === 'auto', songName: '' }
@@ -1848,7 +1849,7 @@ const Briefing = () => {
     addUserMessage(`✨ ${customStyle}`);
     setInputValue("");
     setShowCustomStyleInput(false);
-    setStepHistory(prev => [...prev, currentStep]);
+    setStepHistory(prev => [...prev, currentStep]); msgLenHistory.current.push(messages.length);
 
     const updatedFormData = { ...formData, style: 'outros', customStyle };
 
@@ -1880,7 +1881,7 @@ const Briefing = () => {
 
     setFormData(prev => ({ ...prev, [currentMsg.field!]: yes }));
     addUserMessage(yes ? tb('text004') : tb('text005'));
-    setStepHistory(prev => [...prev, currentStep]);
+    setStepHistory(prev => [...prev, currentStep]); msgLenHistory.current.push(messages.length);
 
     const updatedFormData = { ...formData, [currentMsg.field]: yes };
 
@@ -1909,7 +1910,7 @@ const Briefing = () => {
   const handleIntensitySelect = (value: number) => {
     setFormData(prev => ({ ...prev, emotionIntensity: value }));
     addUserMessage(`${value}/5 - ${intensityLabels[value - 1]}`);
-    setStepHistory(prev => [...prev, currentStep]);
+    setStepHistory(prev => [...prev, currentStep]); msgLenHistory.current.push(messages.length);
 
     const updatedFormData = { ...formData, emotionIntensity: value };
 
@@ -2001,7 +2002,7 @@ const Briefing = () => {
     
     setFormData(prev => ({ ...prev, instruments: selectedInstruments }));
     addUserMessage(labels);
-    setStepHistory(prev => [...prev, currentStep]);
+    setStepHistory(prev => [...prev, currentStep]); msgLenHistory.current.push(messages.length);
     
     const updatedFormData = { ...formData, instruments: selectedInstruments };
     
@@ -2039,7 +2040,7 @@ const Briefing = () => {
     addUserMessage(finalValue || tb('text009'));
     setInputValue("");
     setSelectedSuggestions([]);
-    setStepHistory(prev => [...prev, currentStep]);
+    setStepHistory(prev => [...prev, currentStep]); msgLenHistory.current.push(messages.length);
 
     const updatedFormData = { ...formData, mandatoryWords: finalValue };
 
@@ -2107,7 +2108,7 @@ const Briefing = () => {
 
     setFormData(prev => ({ ...prev, [field]: value }));
     setInputValue("");
-    setStepHistory(prev => [...prev, currentStep]);
+    setStepHistory(prev => [...prev, currentStep]); msgLenHistory.current.push(messages.length);
 
     const updatedFormData = { ...formData, [field]: value };
 
@@ -3824,7 +3825,12 @@ const Briefing = () => {
                     : 'bg-card border border-border/50 shadow-md'
                 }`}
               >
-                <p className="whitespace-pre-wrap">{msg.content}</p>
+                <p className="whitespace-pre-wrap">
+                  {msg.type === 'bot'
+                    ? msg.content.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+                        part.startsWith('**') && part.endsWith('**') ? <strong key={i}>{part.slice(2, -2)}</strong> : part)
+                    : msg.content}
+                </p>
               </div>
               {msg.type === 'user' && (
                 <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center flex-shrink-0">
@@ -3858,6 +3864,12 @@ const Briefing = () => {
       {showInput && !isTyping && (
         <div className="border-t bg-card/50 backdrop-blur-sm sticky bottom-0">
           <div className="max-w-3xl mx-auto px-4 py-4">
+            {stepHistory.length > 0 && !isEditingSingleField && (
+              <Button variant="ghost" size="sm" onClick={handleGoBack} className="mb-3">
+                <ArrowLeft className="mr-2 h-4 w-4" />
+                {t('chat.previousQuestion', 'Voltar à pergunta anterior')}
+              </Button>
+            )}
             {/* Options with Image Cards for musicType, emotion, style */}
             {currentBotMessage.inputType === 'options' && currentBotMessage.options && (
               <>
@@ -3937,7 +3949,7 @@ const Briefing = () => {
                         // Para estilo customizado, usar o fluxo existente
                         setFormData(prev => ({ ...prev, style: 'outros', customStyle: id.replace('custom:', '') }));
                         addUserMessage(`✨ ${id.replace('custom:', '')}`);
-                        setStepHistory(prev => [...prev, currentStep]);
+                        setStepHistory(prev => [...prev, currentStep]); msgLenHistory.current.push(messages.length);
                         const updatedFormData = { ...formData, style: 'outros', customStyle: id.replace('custom:', '') };
                         const nextStep = getNextStep(currentStep, updatedFormData);
                         setCurrentStep(nextStep);
@@ -4694,7 +4706,7 @@ const Briefing = () => {
                   const hasCustomLyric = false;
                   setFormData(prev => ({ ...prev, isInstrumental, hasCustomLyric }));
                   addUserMessage(opt.label);
-                  setStepHistory(prev => [...prev, currentStep]);
+                  setStepHistory(prev => [...prev, currentStep]); msgLenHistory.current.push(messages.length);
                   const nextStep = getNextStep(currentStep, { ...formData, isInstrumental, hasCustomLyric });
                   setCurrentStep(nextStep);
                   setTimeout(() => addBotMessage(chatFlow[nextStep]), 500);
