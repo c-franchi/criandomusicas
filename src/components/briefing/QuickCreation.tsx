@@ -574,26 +574,23 @@ const QuickCreationComponent = ({
           </Button>
           
           <button
+            type="button"
             onClick={() => onSwitchToDetailed(collect())}
-            className={cn(
-              "w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl",
-              "bg-gradient-to-r from-primary/15 via-accent/20 to-primary/15",
-              "border border-primary/40",
-              "shadow-[0_0_15px_rgba(var(--primary-rgb),0.3),inset_0_0_10px_rgba(var(--primary-rgb),0.1)]",
-              "hover:shadow-[0_0_25px_rgba(var(--primary-rgb),0.5),0_0_40px_rgba(var(--accent-rgb),0.3),inset_0_0_15px_rgba(var(--primary-rgb),0.2)]",
-              "hover:border-primary/70 hover:from-primary/25 hover:via-accent/30 hover:to-primary/25",
-              "transition-all duration-500 group",
-              "relative overflow-hidden"
-            )}
+            className="group relative flex w-full items-center gap-3 overflow-hidden rounded-xl border-2 border-primary/60 bg-gradient-to-r from-primary/20 via-accent/20 to-primary/20 p-4 text-left shadow-lg shadow-primary/20 transition-all hover:border-primary hover:from-primary/30 hover:via-accent/30 hover:to-primary/30 hover:shadow-xl hover:shadow-primary/25 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            {/* Neon glow background effect */}
             <div className="absolute inset-0 bg-gradient-to-r from-transparent via-primary/10 to-transparent animate-[shimmer_3s_ease-in-out_infinite] pointer-events-none" />
-            
-            <Palette className="w-4 h-4 text-primary drop-shadow-[0_0_8px_rgba(var(--primary-rgb),0.8)] group-hover:scale-110 transition-transform relative z-10" />
-            <span className="text-sm font-medium text-foreground drop-shadow-[0_0_4px_rgba(var(--primary-rgb),0.3)] relative z-10">
-              {isMotivational ? t('purpose.customizeMore', 'Personalizar mais (opcional)') : t('quickCreation.switchToDetailed', 'Crie sua música com mais detalhes')}
+            <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-md shadow-primary/25">
+              <Palette className="h-5 w-5 transition-transform group-hover:scale-110" />
             </span>
-            <ChevronRight className="w-4 h-4 text-primary drop-shadow-[0_0_8px_rgba(var(--primary-rgb),0.8)] group-hover:translate-x-1 transition-transform relative z-10" />
+            <span className="relative min-w-0 flex-1">
+              <span className="block text-base font-bold text-foreground">
+                {t('quickCreation.switchToDetailed', 'Criar no Modo Completo')}
+              </span>
+              <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground sm:text-sm">
+                {t('quickCreation.switchToDetailedDescription', 'Escolha cada detalhe e aprove a letra antes da produção')}
+              </span>
+            </span>
+            <ChevronRight className="relative h-6 w-6 shrink-0 text-primary transition-transform group-hover:translate-x-1" />
           </button>
         </div>
       </div>
