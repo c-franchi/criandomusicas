@@ -164,13 +164,16 @@ serve(async (req) => {
 
     logStep("Sending welcome email");
 
-    const html = localizeEmail(generateWelcomeEmailHtml(data.userName), data.language);
+    const origin = req.headers.get('origin') || '';
+    const isItalianSite = /^https:\/\/(www\.)?creandomusica\.it$/i.test(origin);
+    const language = data.language || (isItalianSite ? 'it' : undefined);
+    const html = localizeEmail(generateWelcomeEmailHtml(data.userName), language);
 
     const emailResponse = await resend.emails.send({
-      from: "Criando Músicas <noreply@criandomusicas.com.br>",
+      from: localizeEmail("Criando Músicas <noreply@criandomusicas.com.br>", language),
       replyTo: "contato@criandomusicas.com.br",
       to: [data.email],
-      subject: localizeEmail("🎵 Bem-vindo ao Criando Músicas!", data.language),
+      subject: localizeEmail("🎵 Bem-vindo ao Criando Músicas!", language),
       html,
     });
 

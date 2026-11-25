@@ -21,6 +21,7 @@ const PaymentSuccess = () => {
   const [countdown, setCountdown] = useState(3);
   const [orderType, setOrderType] = useState<string>("vocal");
 
+  const [itPaymentAmount, setItPaymentAmount] = useState<number | null>(null);
   const [giftId, setGiftId] = useState<string | null>(null);
   const orderId = searchParams.get('order_id');
   const sessionId = searchParams.get('session_id');
@@ -32,12 +33,17 @@ const PaymentSuccess = () => {
     let tries = 0;
     let active = true;
     const poll = async () => {
-      const { data } = await supabase.from('it_live_payments').select('status').eq('id', itPaymentId).maybeSingle();
+      const { data } = await supabase.from('it_live_payments').select('status,amount_cents').eq('id', itPaymentId).maybeSingle();
       if (!active) return;
       if (data?.status === 'paid') {
-        const { data: o } = await supabase.from('orders').select('is_instrumental,has_custom_lyric').eq('id', orderId).maybeSingle();
+        const [{ data: o }, { data: gift }] = await Promise.all([
+          supabase.from('orders').select('is_instrumental,has_custom_lyric').eq('id', orderId).maybeSingle(),
+          supabase.from('musical_gifts').select('id').eq('checkout_order_id', orderId).maybeSingle(),
+        ]);
         setOrderType(o?.is_instrumental ? 'instrumental' : o?.has_custom_lyric ? 'custom_lyric' : 'vocal');
-        analytics.purchase({ value: 19.99, currency: 'EUR', transaction_id: orderId, event_id: `purchase_${orderId}` });
+        setItPaymentAmount(data.amount_cents);
+        setGiftId(gift?.id || null);
+        analytics.purchase({ value: data.amount_cents / 100, currency: 'EUR', transaction_id: orderId, event_id: `purchase_${orderId}` });
         setVerified(true); setVerifying(false); return;
       }
       if (data?.status === 'failed' || data?.status === 'expired' || ++tries > 40) {
@@ -148,7 +154,7 @@ const PaymentSuccess = () => {
     return <Navigate to="/auth" replace />;
   }
 
-  if (!orderId || !sessionId) {
+  if (!orderId || (!sessionId && !itPaymentId)) {
     return <Navigate to="/dashboard" replace />;
   }
 
@@ -172,6 +178,11 @@ const PaymentSuccess = () => {
             <p className="text-muted-foreground mb-4">
               {t('success.confirmedDescription')}
             </p>
+            {itPaymentAmount !== null && (
+              <p className="font-semibold text-primary mb-2">
+                {new Intl.NumberFormat('it-IT', { style: 'currency', currency: 'EUR' }).format(itPaymentAmount / 100)}
+              </p>
+            )}
             <p className="text-sm text-muted-foreground mb-6">
               {t('success.redirecting', { seconds: countdown })}
             </p>

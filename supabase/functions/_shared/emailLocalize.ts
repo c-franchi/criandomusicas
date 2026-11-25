@@ -4,6 +4,7 @@ type Dict = Record<string, [string, string, string]>; // [en, es, it]
 
 // Portuguese source phrase -> translations. Longer phrases first so they replace before fragments.
 const PHRASES: Dict = {
+  'Sua conta foi criada com sucesso. Agora você pode criar músicas personalizadas e emocionar quem você ama.': ['Your account has been created successfully. Now you can create personalized songs and move the people you love.', 'Tu cuenta se ha creado correctamente. Ahora puedes crear canciones personalizadas y emocionar a quienes amas.', 'Il tuo account è stato creato con successo. Ora puoi creare canzoni personalizzate ed emozionare le persone che ami.'],
   'Que alegria ter você conosco! Você está prestes a criar músicas personalizadas incríveis que vão emocionar pessoas especiais.': ['We are so happy to have you! You are about to create amazing personalized songs that will move special people.', '¡Qué alegría tenerte con nosotros! Estás a punto de crear canciones personalizadas increíbles que emocionarán a personas especiales.', 'Che gioia averti con noi! Stai per creare canzoni personalizzate incredibili che emozioneranno persone speciali.'],
   'Conte a história que você quer transformar em música': ['Tell the story you want to turn into a song', 'Cuenta la historia que quieres convertir en canción', 'Racconta la storia che vuoi trasformare in canzone'],
   'Temos opções para todos os momentos especiais': ['We have options for every special moment', 'Tenemos opciones para todos los momentos especiales', 'Abbiamo opzioni per ogni momento speciale'],

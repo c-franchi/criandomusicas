@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatGiftOfferPrice } from "./gift-price-display.ts";
+import { formatGiftOfferPrice, giftEuroAmount } from "./gift-price-display.ts";
 
 const gift = {
   product: "digital",
@@ -26,6 +26,8 @@ test("Italian card bundles and existing-song cards use their own live EUR prices
 test("the short-song card add-on is included in the displayed Italian total", () => {
   const short = { ...gift, product: "short", duration_seconds: 15, has_card: true };
   assert.equal(formatGiftOfferPrice(990, short, "it"), "9,98 €");
+  assert.equal(giftEuroAmount({ ...short, has_card: false }), 499);
+  assert.equal(giftEuroAmount(short), 998);
 });
 
 test("Brazilian offers remain in BRL and unconfigured Italian physical delivery has no invented price", () => {
