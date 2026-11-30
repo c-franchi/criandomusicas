@@ -247,7 +247,7 @@ function TrackingContent({ gift: g }: { gift: MusicalGift }) {
         {feedbackOrderId && user?.id === g.owner_id && <Button asChild variant="outline"><a href="#avaliacao">{t('giftFlow.simplify.rate')}</a></Button>}
         {g.product === 'physical' && <Button asChild variant="outline"><Link to={`/presentes/${g.id}/imprimir`}>{t('giftFlow.print')}</Link></Button>}
       </nav>}
-      {g.status === "ACTIVE" && <div id="compartilhar-presente" className="mb-7 scroll-mt-6"><GiftShare url={url} recipient={g.recipient_name}/></div>}
+      {g.status === "ACTIVE" && <div id="compartilhar-presente" className="mb-7 scroll-mt-6"><GiftShare url={url} recipient={g.recipient_name} language={(g.details as {language?:string}|null)?.language}/></div>}
       {g.status === "ACTIVE" && user?.id === g.owner_id && <GiftResponses giftId={g.id} />}
       {g.status === "ACTIVE" && user?.id === g.owner_id && feedbackOrderId && <GiftFeedback orderId={feedbackOrderId} userId={user.id} />}
       {isAdmin && !['ACTIVE','DRAFT','CANCELLED'].includes(g.status) && <Button asChild variant="outline" className="mb-6"><Link to={`/admin/presentes?presente=${g.id}`}>{t('giftFlow.manageProduction')}</Link></Button>}

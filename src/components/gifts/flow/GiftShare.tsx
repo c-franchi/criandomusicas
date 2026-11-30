@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Share2, Copy } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,18 +8,25 @@ export default function GiftShare({
   title,
   recipient,
   received = false,
+  language,
 }: {
   url: string;
   title?: string;
   recipient?: string;
   received?: boolean;
+  /** Gift language: the share text goes to the recipient, so it follows the gift, not the viewer's UI. */
+  language?: string | null;
 }) {
-  const { t } = useTranslation("home");
+  const { t: tUi, i18n } = useTranslation("home");
+  const mt = language ? i18n.getFixedT(language, "home") : tUi;
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(false);
-  const message = t(received?'giftFlow.shareReceivedMessage':'giftFlow.shareGiftMessage',{name:recipient?`${recipient}, `:''});
-  const links = giftShareLinks(url, title || t("giftFlow.received"),message);
+  const t = tUi;
+  const [, setLoaded] = useState(0);
+  useEffect(() => { if (language) void i18n.loadLanguages(language).then(() => setLoaded(n => n + 1)); }, [i18n, language]);
+  const message = mt(received?'giftFlow.shareReceivedMessage':'giftFlow.shareGiftMessage',{name:recipient?`${recipient}, `:''});
+  const links = giftShareLinks(url, title || mt("giftFlow.received"),message);
   const copy = async (text = links.url) => {
     try {
       await navigator.clipboard.writeText(text);
@@ -34,7 +41,7 @@ export default function GiftShare({
     try {
       if (navigator.share)
         await navigator.share({
-          title: t("giftFlow.received"),
+          title: mt("giftFlow.received"),
           text: links.shareText,
         });
       else await copy(links.shareText);
