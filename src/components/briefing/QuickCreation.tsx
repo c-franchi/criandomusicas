@@ -142,7 +142,7 @@ const QuickCreationComponent = ({
     if (!isMotivational && !baseOptions.some(o => o.id === 'infantil')) {
       baseOptions.push({
         id: 'infantil',
-        label: 'Infantil',
+        label: t('steps.musicType.infantil'),
         imageSrc: typeImages?.infantil || genreImages['pop'] || ''
       });
     }

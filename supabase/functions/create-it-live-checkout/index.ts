@@ -35,8 +35,9 @@ Deno.serve(async (req) => {
   const { data: order } = await admin.from("orders").select("id,user_id,payment_status,status,plan_id,amount").eq("id", orderId).maybeSingle();
   if (!order || order.user_id !== userId) return json({ error: "forbidden" }, 403);
   if (order.payment_status === "PAID" || ["PAID", "CANCELLED", "COMPLETED"].includes(String(order.status))) return json({ error: "not_payable", code: "it_live_not_payable" }, 409);
-  const { data: gift } = await admin.from("musical_gifts").select("id,owner_id,product,music_source,duration_seconds,has_card,plan_id,amount_cents,payment_confirmed_at,payment_session_id,is_test").eq("checkout_order_id", orderId).maybeSingle();
-  const giftQuote = gift && !gift.is_test && gift.owner_id === userId && !gift.payment_confirmed_at && !gift.payment_session_id && gift.amount_cents === order.amount
+  const { data: gift, error: giftError } = await admin.from("musical_gifts").select("id,owner_id,product,music_source,duration_seconds,has_card,plan_id,amount_cents,payment_confirmed_at,stripe_session_id,is_test").eq("checkout_order_id", orderId).maybeSingle();
+  if (giftError) return json({ error: 'gift_unavailable' }, 503);
+  const giftQuote = gift && !gift.is_test && gift.owner_id === userId && !gift.payment_confirmed_at && !gift.stripe_session_id && gift.amount_cents === order.amount
     ? itLiveGiftQuote(gift)
     : null;
   const item = gift ? giftQuote?.item : itLiveItemForOrderPlan(order.plan_id);

@@ -49,7 +49,8 @@ Deno.serve(async (req) => {
 
     const { data: currentOrder } = await admin.from("orders").select("*").eq("id", pay.order_id).eq("user_id", pay.user_id).maybeSingle();
     if (!currentOrder) throw Error("order_not_found");
-    const { data: gift } = await admin.from("musical_gifts").select("id,owner_id,music_source,amount_cents,payment_confirmed_at,payment_session_id,is_test").eq("checkout_order_id", pay.order_id).maybeSingle();
+    const { data: gift, error: giftError } = await admin.from("musical_gifts").select("id,owner_id,music_source,amount_cents,payment_confirmed_at,stripe_session_id,is_test").eq("checkout_order_id", pay.order_id).maybeSingle();
+    if (giftError) throw giftError;
     if (gift) {
       if (gift.is_test || gift.owner_id !== pay.user_id || gift.amount_cents !== currentOrder.amount) throw Error("gift_mismatch");
       const { error: giftErr } = await admin.rpc("confirm_gift_stripe", { p_order_id: pay.order_id, p_session: session.id, p_amount: currentOrder.amount });

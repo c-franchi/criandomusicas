@@ -1,4 +1,5 @@
 import { inspectShortLyric } from "../_shared/shortLyrics.ts";
+import { regionalStyleInstruction } from "../_shared/regionalStyles.ts";
 import {
   generationLanguageEnglishName,
   instrumentalTitleExamples,
@@ -514,7 +515,7 @@ serve(async (req) => {
       musicType = 'homenagem',
       emotion = 'alegria',
       emotionIntensity = 3,
-      style = 'pop',
+      style: selectedStyle = 'pop',
       rhythm = 'moderado',
       atmosphere = 'festivo',
       hasMonologue = false,
@@ -529,6 +530,7 @@ serve(async (req) => {
       motivationalPerspective = '',
       monologuePosition = ''
     } = briefing || {};
+    const style = regionalStyleInstruction(selectedStyle);
 
     // Detectar se é modo "Somente Monólogo" (spoken word motivacional)
     const isSomenteMonologo = motivationalNarrative === 'somente_monologo' || monologuePosition === 'full';

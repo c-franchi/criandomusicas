@@ -1,4 +1,5 @@
 import { inspectShortLyric, shortLyricLimits } from "../_shared/shortLyrics.ts";
+import { regionalStyleInstruction } from "../_shared/regionalStyles.ts";
 import { lyricVoiceRules } from "../_shared/lyricVoice.ts";
 import { resolveGenerationLanguage } from "../_shared/generationLanguage.ts";
 import { generationNotificationCopy } from "../_shared/orderLanguageCopy.ts";
@@ -418,7 +419,7 @@ serve(async (req) => {
       musicType = 'homenagem',
       emotion = 'alegria',
       emotionIntensity = 3,
-      style = 'pop',
+      style: selectedStyle = 'pop',
       rhythm = 'moderado',
       atmosphere = 'festivo',
       structure = ['verse', 'chorus'],
@@ -435,6 +436,7 @@ serve(async (req) => {
       motivationalPerspective = '',
       corporateFormat = ''
     } = briefing || {};
+    const style = regionalStyleInstruction(selectedStyle);
 
     // Detectar se é "Chamada/Propaganda" corporativa (prioridade sobre monólogo motivacional)
     let isChamadaCorporativa = corporateFormat === 'monologo';

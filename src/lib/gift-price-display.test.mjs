@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { formatGiftOfferPrice, giftEuroAmount } from "./gift-price-display.ts";
+import { formatGiftOfferPrice, giftEuroAmount, giftMarketQuote, formatGiftRecordedAmount } from "./gift-price-display.ts";
 
 const gift = {
   product: "digital",
@@ -33,4 +33,20 @@ test("the short-song card add-on is included in the displayed Italian total", ()
 test("Brazilian offers remain in BRL and unconfigured Italian physical delivery has no invented price", () => {
   assert.equal(formatGiftOfferPrice(990, gift, "pt-BR"), "R$ 9,90");
   assert.equal(formatGiftOfferPrice(990, { ...gift, product: "physical" }, "it"), null);
+});
+
+test('foreign short-card quotes work even when Brazilian 30s price is inactive', () => {
+  const short = { ...gift, product: 'short', duration_seconds: 30, has_card: false };
+  const catalog = { prices: [{ id: 'gift_short_30', price_cents: 0, price_promo_cents: null, is_active: false }], operations: {} };
+  assert.equal(giftMarketQuote(short, 'IT', catalog), 799);
+  assert.equal(giftMarketQuote({ ...short, has_card: true }, 'IT', catalog), 1298);
+  assert.equal(giftMarketQuote(short, 'BR', catalog), null);
+});
+test('unknown access and unconfigured physical EUR prices remain closed', () => {
+  assert.equal(giftMarketQuote(gift, null), null);
+  assert.equal(giftMarketQuote({ ...gift, product: 'physical' }, 'IT'), null);
+});
+test('recorded EUR amounts are never converted from BRL when tracking a gift', () => {
+  assert.equal(formatGiftRecordedAmount(799, 'EUR', 'it'), '7,99 €');
+  assert.equal(formatGiftRecordedAmount(990, 'BRL', 'pt-BR'), 'R$ 9,90');
 });

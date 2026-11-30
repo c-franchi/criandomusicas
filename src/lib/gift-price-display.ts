@@ -1,5 +1,5 @@
 import liveCatalog from "../../docs/stripe-italy-live-catalog.json" with { type: "json" };
-import { giftPlanId, type MusicalGift } from "./gifts.ts";
+import { giftPlanId, quoteGift, type GiftPrice, type GiftOperations, type MusicalGift } from "./gifts.ts";
 import { getLocalizedPrice } from "./i18n-format.ts";
 
 interface GiftOffer {
@@ -12,6 +12,26 @@ interface GiftOffer {
 const italianPrices = new Map(
   liveCatalog.products.map((product) => [product.plan_id, product.unit_amount]),
 );
+
+/** Market quote is independent of inactive Brazilian plans; unknown access stays closed. */
+export function giftMarketQuote(
+  gift: Pick<MusicalGift, 'product' | 'music_source' | 'duration_seconds' | 'has_card' | 'details'>,
+  country: string | null,
+  catalog?: { prices: GiftPrice[]; operations: GiftOperations },
+): number | null {
+  if (!country) return null;
+  if (country !== 'BR') return giftEuroAmount(gift);
+  return catalog ? quoteGift(gift, catalog.prices, catalog.operations) : null;
+}
+
+export function formatGiftMarketQuote(cents: number, country: string, language: string): string {
+  return formatGiftRecordedAmount(cents, country === 'BR' ? 'BRL' : 'EUR', language);
+}
+
+/** Existing payments follow their recorded currency, never the visitor's current market. */
+export function formatGiftRecordedAmount(cents: number, currency: string, language: string): string {
+  return new Intl.NumberFormat(language, { style: 'currency', currency: currency.toUpperCase() }).format(cents / 100);
+}
 
 const formatEur = (cents: number) =>
   new Intl.NumberFormat("it-IT", {

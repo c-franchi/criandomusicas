@@ -12,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tag, CreditCard, CheckCircle, Music, ArrowLeft, Sparkles, Gift, QrCode, Copy, Clock, Upload, ImageIcon, Loader2, Zap } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { usePaymentAccess } from '@/hooks/usePaymentAccess';
+import GiftBriefingSummary from '@/components/gifts/flow/GiftBriefingSummary';
 import { useVIPAccess, bypassPaymentForVIP } from '@/hooks/useVIPAccess';
 import { useCredits, getPlanLabel } from '@/hooks/useCredits';
 import { supabase } from '@/integrations/supabase/client';
@@ -1100,6 +1101,7 @@ export default function Checkout() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            {giftOrder ? <GiftBriefingSummary gift={giftOrder} /> : <>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <p className="text-muted-foreground">{t('summary.type')}</p>
@@ -1125,6 +1127,7 @@ export default function Checkout() {
                 <p className="text-sm line-clamp-3">{order.story}</p>
               </div>
             )}
+            </>}
             {order.is_instrumental && !order.has_custom_lyric && (
               <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 flex gap-2 text-sm text-amber-700 dark:text-amber-300">
                 <span className="text-base leading-none">⚠️</span>

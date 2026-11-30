@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { formatCurrency, getCurrencySymbol } from '@/lib/i18n-format';
+import { regionalStyleOptions } from '../../supabase/functions/_shared/regionalStyles';
 
 // Opções de instrumentos disponíveis (IDs para DB)
 export const INSTRUMENT_OPTIONS = [
@@ -386,7 +387,9 @@ export const useBriefingTranslations = () => {
   ];
 
   // Style options (vocal)
-  const styleOptions = [
+  const styleOptions = regionalStyleOptions(i18n.language)
+    ? [...(regionalStyleOptions(i18n.language) ?? []), { id: 'gospel', label: t('steps.style.gospel') }, { id: 'reggae', label: t('steps.style.reggae') }, { id: 'outros', label: t('steps.style.outros') }]
+    : [
     { id: "sertanejo_raiz", label: t('steps.style.sertanejo_raiz') },
     { id: "sertanejo_universitario", label: t('steps.style.sertanejo_universitario') },
     { id: "pop", label: t('steps.style.pop') },
@@ -403,7 +406,7 @@ export const useBriefingTranslations = () => {
   ];
 
   // Style options for custom lyric
-  const styleOptionsCustomLyric = [
+  const styleOptionsCustomLyric = regionalStyleOptions(i18n.language) ? styleOptions : [
     { id: "sertanejo_raiz", label: t('steps.style.sertanejo_raiz') },
     { id: "sertanejo_universitario", label: t('steps.style.sertanejo_universitario') },
     { id: "pop", label: t('steps.style.pop') },

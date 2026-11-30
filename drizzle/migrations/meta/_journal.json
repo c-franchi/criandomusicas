@@ -78,6 +78,20 @@
       "when": 1795442747535,
       "tag": "0010_italy_live_vouchers",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796038591383,
+      "tag": "0011_gift_live_eur_submission",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796038705825,
+      "tag": "0012_verify_gift_eur_quotes",
+      "breakpoints": true
     }
   ]
 }
