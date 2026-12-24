@@ -954,5 +954,26 @@
     "notAvailable": "No disponible por ahora",
     "from": "Desde {{price}}",
     "moreOptions": "Ver opciones disponibles"
+  },
+  "guest": {
+    "title": "Cuenta tu historia",
+    "subtitle": "Empieza con tres datos sencillos. Puedes personalizar más después, sin pagar ahora.",
+    "recipient": "¿Para quién es la canción?",
+    "recipientPlaceholder": "Ej.: mi madre, Ana",
+    "story": "¿Qué quieres expresar con esta canción?",
+    "storyPlaceholder": "Cuenta un recuerdo especial, lo que sientes o el motivo del homenaje.",
+    "minStory": "Escribe al menos 20 caracteres.",
+    "moreLater": "Podrás ajustar el estilo y agregar detalles en el siguiente paso.",
+    "selectedPrice": "Precio de la opción elegida",
+    "continue": "Continuar para entrar o crear mi cuenta",
+    "privacy": "Tu borrador se queda en este navegador y se puede recuperar durante un máximo de 2 horas. No incluyas datos sensibles. Aún no se creará ningún pedido.",
+    "storageError": "No pudimos guardar tu borrador en este navegador. Inténtalo de nuevo o",
+    "withoutDraft": "entra sin guardar.",
+    "restored": "Tus datos iniciales ya están aquí. Revísalos y completa lo que falte.",
+    "moreOptions": "Personalizar más (opcional)",
+    "loginResume": "Tu historia está lista para continuar. Entra o crea una cuenta para finalizar la personalización.",
+    "editBeforeLogin": "Volver para editar mi historia",
+    "promptContext": "Para: {{recipient}}. Ocasión: {{occasion}}.\n{{story}}",
+    "expired": "No se pudo recuperar el borrador en este navegador. Puedes continuar completando la personalización."
   }
 }

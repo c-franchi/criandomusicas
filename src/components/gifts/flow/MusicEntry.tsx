@@ -35,7 +35,7 @@ export default function MusicEntry() {
                 <h2 className="text-lg font-semibold">{t('giftFlow.songOnly')} · {t('giftFlow.fullSong')}</h2>
                 <p className="text-sm text-muted-foreground">{t('conversion.fullDescription')}</p>
                 <p className="mt-auto text-2xl font-bold">{price(offers.full)}</p>
-                <Button asChild className="min-h-12"><Link to="/briefing?planId=single" onClick={() => track('full', null)}>{t('conversion.choose')}</Link></Button>
+                <Button asChild className="min-h-12"><Link to="/briefing?planId=single&purpose=gift" onClick={() => track('full', null)}>{t('conversion.choose')}</Link></Button>
               </article>
             )}
           </div>

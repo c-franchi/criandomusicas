@@ -1,3 +1,4 @@
+import { sanitizeGuestTrackingPath } from "./guest-personalization";
 import { isPublicGiftPath } from './gift-entry-paths.mjs';
 // GA4 + Meta Pixel analytics helpers.
 // GA4 ID is set at build time via VITE_GA4_ID (fallback baked in).
@@ -19,9 +20,11 @@ declare global {
 
 export const trackPageView = (path: string, title?: string) => {
   if (typeof window === 'undefined' || isPublicGiftPath(window.location.pathname)) return;
+  const sanitized = sanitizeGuestTrackingPath(path);
   if (window.gtag && GA4_ID) {
     window.gtag('config', GA4_ID, {
-      page_path: path,
+      page_path: sanitized,
+      page_location: window.location.origin + sanitized,
       page_title: title ?? document.title,
     });
   }
@@ -30,7 +33,7 @@ export const trackPageView = (path: string, title?: string) => {
     // ViewContent on every SPA route change so remarketing audiences populate
     window.fbq('track', 'ViewContent', {
       content_name: title ?? document.title,
-      content_category: path,
+      content_category: sanitized,
     });
   }
 };

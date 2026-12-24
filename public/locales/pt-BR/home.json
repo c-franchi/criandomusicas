@@ -954,5 +954,26 @@
     "notAvailable": "Indisponível no momento",
     "from": "A partir de {{price}}",
     "moreOptions": "Ver opções disponíveis"
+  },
+  "guest": {
+    "title": "Conte sua história",
+    "subtitle": "Comece com três informações simples. Você pode personalizar mais depois, sem precisar pagar agora.",
+    "recipient": "Para quem é a música?",
+    "recipientPlaceholder": "Ex.: minha mãe, Ana",
+    "story": "O que você quer dizer com essa música?",
+    "storyPlaceholder": "Conte uma lembrança especial, o que sente ou o motivo dessa homenagem.",
+    "minStory": "Escreva pelo menos 20 caracteres.",
+    "moreLater": "Você poderá ajustar o estilo e incluir mais detalhes na próxima etapa.",
+    "selectedPrice": "Valor da opção escolhida",
+    "continue": "Continuar para criar minha conta ou entrar",
+    "privacy": "Seu rascunho fica apenas neste navegador e pode ser recuperado por até 2 horas. Não informe dados sensíveis. Nenhum pedido será criado agora.",
+    "storageError": "Não conseguimos salvar o rascunho neste navegador. Você pode tentar novamente ou",
+    "withoutDraft": "entrar sem salvar.",
+    "restored": "Suas informações iniciais já estão aqui. Confira e complete o que falta.",
+    "moreOptions": "Personalizar mais (opcional)",
+    "loginResume": "Sua história está pronta para continuar. Entre ou crie uma conta para finalizar a personalização.",
+    "editBeforeLogin": "Voltar para editar minha história",
+    "promptContext": "Para: {{recipient}}. Ocasião: {{occasion}}.\n{{story}}",
+    "expired": "Não foi possível recuperar o rascunho neste navegador. Você pode continuar preenchendo a personalização."
   }
 }

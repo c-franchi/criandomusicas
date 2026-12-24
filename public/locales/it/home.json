@@ -954,5 +954,26 @@
     "notAvailable": "Non disponibile al momento",
     "from": "Da {{price}}",
     "moreOptions": "Vedi le opzioni disponibili"
+  },
+  "guest": {
+    "title": "Racconta la tua storia",
+    "subtitle": "Inizia con tre semplici dettagli. Puoi personalizzare di più dopo, senza pagare ora.",
+    "recipient": "Per chi è la canzone?",
+    "recipientPlaceholder": "Es.: mia madre, Ana",
+    "story": "Che cosa vuoi dire con questa canzone?",
+    "storyPlaceholder": "Racconta un ricordo speciale, ciò che provi o il motivo del tributo.",
+    "minStory": "Scrivi almeno 20 caratteri.",
+    "moreLater": "Potrai modificare lo stile e aggiungere dettagli nel prossimo passaggio.",
+    "selectedPrice": "Prezzo dell'opzione selezionata",
+    "continue": "Continua per accedere o creare un account",
+    "privacy": "La bozza resta in questo browser e può essere recuperata per un massimo di 2 ore. Non inserire dati sensibili. Non verrà creato alcun ordine ora.",
+    "storageError": "Non siamo riusciti a salvare la bozza in questo browser. Riprova oppure",
+    "withoutDraft": "accedi senza salvare.",
+    "restored": "I dati iniziali sono già qui. Controllali e completa ciò che manca.",
+    "moreOptions": "Personalizza di più (facoltativo)",
+    "loginResume": "La tua storia è pronta per continuare. Accedi o crea un account per completare la personalizzazione.",
+    "editBeforeLogin": "Torna a modificare la mia storia",
+    "promptContext": "Per: {{recipient}}. Occasione: {{occasion}}.\n{{story}}",
+    "expired": "Non è stato possibile recuperare la bozza in questo browser. Puoi continuare a compilare la personalizzazione."
   }
 }

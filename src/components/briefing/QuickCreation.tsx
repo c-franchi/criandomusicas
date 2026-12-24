@@ -69,6 +69,7 @@ interface QuickCreationProps {
   onBack: () => void;
   onSwitchToDetailed: (data: QuickCreationData) => void;
   purpose?: QuickPurpose | null;
+  initialGuest?: { prompt: string; style: string };
   styleOptions: { id: string; label: string }[];
   voiceOptions: { id: string; label: string }[];
   credits?: number;
@@ -82,10 +83,11 @@ const QuickCreationComponent = ({
   voiceOptions,
   credits = 0,
   purpose = null,
+  initialGuest,
 }: QuickCreationProps) => {
   const { t } = useTranslation('briefing');
   const draftKey = purpose || 'legacy';
-  const [draft] = useState(() => readDraft(draftKey));
+  const [draft] = useState<Partial<Draft>>(() => initialGuest ? { prompt: initialGuest.prompt, style: initialGuest.style } : readDraft(draftKey));
   const [prompt, setPrompt] = useState(draft.prompt || "");
   const [isInstrumental, setIsInstrumental] = useState(!!draft.isInstrumental);
   const [style, setStyle] = useState(draft.style || "");
@@ -102,10 +104,10 @@ const QuickCreationComponent = ({
   // Autosave draft so nothing is lost when switching modes, going back or reloading
   useEffect(() => {
     const d: Draft = { purpose: draftKey, prompt, isInstrumental, style, additionalGenre, voiceType, songName, energy, moment };
-    if (prompt || style || voiceType || songName || additionalGenre || energy || moment) {
+    if (!initialGuest && (prompt || style || voiceType || songName || additionalGenre || energy || moment)) {
       try { localStorage.setItem(DRAFT_KEY, JSON.stringify(d)); } catch { /* ignore */ }
     }
-  }, [draftKey, prompt, isInstrumental, style, additionalGenre, voiceType, songName, energy, moment]);
+  }, [draftKey, prompt, isInstrumental, style, additionalGenre, voiceType, songName, energy, moment, initialGuest]);
   const [copied, setCopied] = useState(false);
 
   // Speech-to-text for inline voice input
@@ -177,7 +179,7 @@ const QuickCreationComponent = ({
   });
 
   const doSubmit = () => {
-    clearQuickDraft();
+    if (!initialGuest) clearQuickDraft();
     onSubmit(collect());
   };
 
@@ -194,7 +196,7 @@ const QuickCreationComponent = ({
   };
 
   const handleReset = () => {
-    clearQuickDraft();
+    if (!initialGuest) clearQuickDraft();
     setEnergy("");
     setMoment("");
     setPrompt("");

@@ -1,6 +1,11 @@
+import GuestPersonalization from "@/components/gifts/flow/GuestPersonalization";
+import GiftShell from "@/components/gifts/flow/GiftShell";
+import { useCommercialOffers } from "@/hooks/useCommercialOffers";
+import { formatGiftMarketQuote } from "@/lib/gift-price-display";
+import { guestScopeForPath, guestTokenForPath, localGuestDraft, claimLocalGuestDraft, clearLocalGuestDraft, type GuestDraft } from "@/lib/guest-personalization";
 import { useTranslation } from 'react-i18next';
 import { useState, useEffect, useRef } from "react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -165,8 +170,9 @@ const CurrencyWarning = ({ language }: { language: string }) => {
   );
 };
 
-const Briefing = () => {
+const Briefing = ({ guest, guestPath }: { guest?: GuestDraft | null; guestPath?: string }) => {
   const { t: tb } = useTranslation('uiBriefing');
+  const { t: th } = useTranslation('home');
   const { user, profile, loading } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
@@ -2397,6 +2403,7 @@ const Briefing = () => {
         .single();
 
       if (error) throw error;
+      if (guest && guestPath && user?.id) clearLocalGuestDraft(guestPath,user.id);
 
       // Meta Pixel: Lead disparado somente após confirmação de sucesso do backend
       console.info('[Meta] pedido criado');
@@ -2929,6 +2936,7 @@ const Briefing = () => {
         .single();
 
       if (error) throw error;
+      if (guest && guestPath && user?.id) clearLocalGuestDraft(guestPath,user.id);
 
       // Meta Pixel: Lead disparado somente após confirmação de sucesso do backend
       console.info('[Meta] pedido criado');
@@ -3357,12 +3365,14 @@ const Briefing = () => {
   if (creationMode === 'quick') {
     return (
       <div className="min-h-[100dvh] bg-gradient-to-br from-background via-card/50 to-background flex flex-col">
+        {guestPath && guestTokenForPath(guestPath) && !guest && <p role="status" className="mx-auto mt-4 max-w-2xl px-5 text-sm text-muted-foreground">{th("guest.expired")}</p>}
         <QuickCreation
           onSubmit={handleQuickCreationSubmit}
           onBack={handleQuickCreationBack}
           onSwitchToDetailed={handleSwitchToDetailed}
           purpose={quickPurpose}
-          key={quickPurpose || 'legacy'}
+          initialGuest={guest && quickPurpose === 'gift' ? { prompt: th("guest.promptContext", { recipient: guest.recipient, occasion: th("gifts.themes." + guest.occasion), story: guest.story }), style: guest.style } : undefined}
+          key={(quickPurpose || 'legacy') + (guest?.token || '')}
           styleOptions={styleOptions}
           voiceOptions={voiceTypeOptions}
           credits={totalVocal}
@@ -4742,4 +4752,25 @@ const ConfirmationItem = ({ label, value, onEdit }: { label: string; value: stri
   </div>
 );
 
-export default Briefing;
+function AuthenticatedGuestBriefing({ path, owner }: { path: string; owner: string }) {
+  const [guest] = useState(() => localGuestDraft(path,owner));
+  useEffect(() => { if (guest) claimLocalGuestDraft(path,owner); }, [path,owner,guest]);
+  return <Briefing guest={guest} guestPath={path} />;
+}
+function GuestBriefingEntry({ path }: { path: string }) {
+  const { user, loading } = useAuth();
+  const { t, i18n } = useTranslation("home");
+  const market = useCommercialOffers();
+  if (loading) return <GiftShell title={t('giftFlow.loading')}><p role="status">{t('giftFlow.loading')}</p></GiftShell>;
+  if (user) return <AuthenticatedGuestBriefing key={user.id+path} path={path} owner={user.id} />;
+  if (market.loading) return <GiftShell title={t('giftFlow.loading')}><p role="status">{t('giftFlow.loading')}</p></GiftShell>;
+  if (market.country && market.full !== null) return <GuestPersonalization returnPath={path} price={formatGiftMarketQuote(market.full,market.country,i18n.language)} />;
+  return <GiftShell title={t('guest.title')}><p className="mb-5">{t('conversion.notAvailable')}</p><Button asChild><Link to="/escolher-musica">{t('conversion.moreOptions')}</Link></Button></GiftShell>;
+}
+
+function BriefingEntry() {
+  const loc = useLocation();
+  const path = loc.pathname + loc.search;
+  return guestScopeForPath(path) === 'full-song' ? <GuestBriefingEntry path={path} /> : <Briefing />;
+}
+export default BriefingEntry;
