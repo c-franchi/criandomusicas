@@ -1,6 +1,7 @@
 // Auth hook for Supabase authentication
 import { useState, useEffect, createContext, useContext, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
+import { clearAllLocalGuestDrafts, guestTokenForPath } from "@/lib/guest-personalization";
 import { supabase } from '@/integrations/supabase/client';
 
 interface UserProfile {
@@ -22,7 +23,7 @@ interface AuthContextType {
   session: Session | null;
   loading: boolean;
   isRecoverySession: boolean;
-  signUp: (email: string, password: string, name?: string) => Promise<{ error: Error | null }>;
+  signUp: (email: string, password: string, name?: string, returnPath?: string) => Promise<{ error: Error | null }>;
   signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
   signOut: () => Promise<void>;
 }
@@ -91,9 +92,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signUp = async (email: string, password: string, name?: string): Promise<{ error: Error | null }> => {
+  const signUp = async (email: string, password: string, name?: string, returnPath?: string): Promise<{ error: Error | null }> => {
     try {
-      const redirectUrl = `${window.location.origin}/`;
+      const redirectUrl = returnPath && guestTokenForPath(returnPath)
+        ? `${window.location.origin}/auth?redirect=${encodeURIComponent(returnPath)}`
+        : `${window.location.origin}/`;
       const { error } = await supabase.auth.signUp({
         email,
         password,
@@ -120,6 +123,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const handleSignOut = async () => {
+    clearAllLocalGuestDrafts();
     console.log('[Auth] Initiating sign out...');
     
     try {

@@ -1,3 +1,4 @@
+import { guestTokenForPath, localGuestDraft } from "@/lib/guest-personalization";
 import { useState, useEffect } from 'react';
 import { Navigate, useSearchParams } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -25,8 +26,10 @@ const Auth = () => {
   const { toast } = useToast();
   const { t, i18n } = useTranslation('auth');
   const { t: tCommon } = useTranslation('common');
+  const { t: tHome } = useTranslation('home');
   const [searchParams] = useSearchParams();
   const redirectDestination = safeAuthDestination(searchParams.get('redirect'));
+  const hasGuestDraft = !!guestTokenForPath(redirectDestination);
 
   const [loading, setLoading] = useState(false);
   const [showSignInPassword, setShowSignInPassword] = useState(false);
@@ -218,7 +221,7 @@ const Auth = () => {
     }
 
     try {
-      const { error } = await signUp(email, password, name);
+      const { error } = await signUp(email, password, name, hasGuestDraft ? redirectDestination : undefined);
 
       if (error) {
         let errorMessage = error.message;
@@ -507,6 +510,7 @@ const Auth = () => {
             <span className="text-xl font-bold gradient-text">Criando Músicas</span>
           </Link>
           <CardTitle className="text-2xl">{t('accessAccount')}</CardTitle>
+          {hasGuestDraft && <div className="mt-3 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm"><p>{tHome(localGuestDraft(redirectDestination) ? 'guest.loginResume' : 'guest.expired')}</p><Link className="mt-2 inline-block text-primary underline" to={redirectDestination}>{tHome('guest.editBeforeLogin')}</Link></div>}
           <CardDescription>{t('accessSubtitle')}</CardDescription>
         </CardHeader>
         <CardContent>

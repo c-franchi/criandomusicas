@@ -954,5 +954,26 @@
     "notAvailable": "Currently unavailable",
     "from": "From {{price}}",
     "moreOptions": "See available options"
+  },
+  "guest": {
+    "title": "Tell your story",
+    "subtitle": "Start with three simple details. You can customize more later, with no payment now.",
+    "recipient": "Who is the song for?",
+    "recipientPlaceholder": "E.g. my mother, Ana",
+    "story": "What would you like this song to say?",
+    "storyPlaceholder": "Describe a special memory, your feelings or the reason for this tribute.",
+    "minStory": "Write at least 20 characters.",
+    "moreLater": "You can adjust the style and add details in the next step.",
+    "selectedPrice": "Selected option price",
+    "continue": "Continue to sign in or create my account",
+    "privacy": "Your draft stays in this browser and can be recovered for up to 2 hours. Do not include sensitive information. No order is created yet.",
+    "storageError": "We couldn't save your draft in this browser. Try again or",
+    "withoutDraft": "sign in without saving.",
+    "restored": "Your initial details are here. Review them and complete anything missing.",
+    "moreOptions": "Customize more (optional)",
+    "loginResume": "Your story is ready to continue. Sign in or create an account to finish personalizing.",
+    "editBeforeLogin": "Go back and edit my story",
+    "promptContext": "For: {{recipient}}. Occasion: {{occasion}}.\n{{story}}",
+    "expired": "The draft could not be recovered in this browser. You can continue filling out your personalization."
   }
 }

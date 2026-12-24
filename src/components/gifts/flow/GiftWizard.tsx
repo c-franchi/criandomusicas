@@ -46,6 +46,8 @@ import GiftShell from "./GiftShell";
 import { useCommercialOffers } from "@/hooks/useCommercialOffers";
 import { preferredOffer, offerPath, type OfferProduct } from "@/lib/commercial-offers";
 import GiftExperience from "./GiftExperience";
+import GuestPersonalization from "./GuestPersonalization";
+import { claimLocalGuestDraft, clearLocalGuestDraft, guestTokenForPath, localGuestDraft } from "@/lib/guest-personalization";
 import PageLoader from "@/components/PageLoader";
 const selectClass =
   "w-full min-h-12 rounded-xl border border-input bg-background p-3 text-sm";
@@ -56,7 +58,7 @@ export default function GiftWizard() {
   const loc = useLocation();
   const draft = useGift(id);
   const availability = useGiftAvailability();
-  const { t } = useTranslation("home");
+  const { t, i18n } = useTranslation("home");
   const market = useCommercialOffers();
   if (loading) return <PageLoader />;
   // Old public links must not send a new visitor into signup for an unavailable offer.
@@ -74,6 +76,9 @@ export default function GiftWizard() {
       const next = new URLSearchParams(offerPath(selected).split('?')[1]);
       for (const key of ["tema", "modelo"]) if (params.has(key)) next.set(key, params.get(key)!);
       return <Navigate to={"/presentes/novo?" + next.toString()} replace />;
+    }
+    if (selected.source === "new" && market.country) {
+      return <GuestPersonalization returnPath={loc.pathname + loc.search} price={formatGiftMarketQuote(selected.cents, market.country, i18n.language)} />;
     }
   }
   if (!user)
@@ -114,7 +119,8 @@ export default function GiftWizard() {
     return <Navigate to={`/presentes/${id}`} replace />;
   return (
     <Editor
-      key={id || params.get("produto")}
+      key={id || params.get("produto") + (params.get("rascunho") || "")}
+      guestPath={id ? null : loc.pathname + loc.search}
       initial={draft.data as unknown as MusicalGift}
       product={params.get("produto") || "digital"}
       duration={params.get("duracao")}
@@ -131,6 +137,7 @@ function Editor({
   source,
   selectedTheme,
   selectedDesign,
+  guestPath,
 }: {
   initial?: MusicalGift;
   product: string;
@@ -138,6 +145,7 @@ function Editor({
   source: string | null;
   selectedTheme: string | null;
   selectedDesign: string | null;
+  guestPath: string | null;
 }) {
   const { t, i18n } = useTranslation("home");
   const { user } = useAuth();
@@ -151,6 +159,10 @@ function Editor({
   const music = useOwnedGiftMusic();
   const { physicalEnabled } = useGiftAvailability();
   const catalog = useGiftCatalog();
+  const [guest] = useState(() => !initial && source === "new" && user?.id && guestPath ? localGuestDraft(guestPath,user.id) : null);
+  useEffect(() => {
+    if (guest && user?.id && guestPath) claimLocalGuestDraft(guestPath,user.id);
+  }, [guest, user?.id, guestPath]);
   const [form, setForm] = useState<Partial<MusicalGift>>(
     () =>
       initial || {
@@ -161,11 +173,11 @@ function Editor({
         music_source:
           source === "new" || product === "short" ? "new" : "existing",
         track_version: 1,
-        recipient_name: "",
+        recipient_name: guest?.recipient || "",
         sender_name: "",
         dedication: "",
-        occasion: "",
-        theme: (["christmas","love","birthday","family","birth","friendship","gratitude","tribute","wedding","any"].includes(selectedTheme || "") ? selectedTheme : "love") as MusicalGift["theme"],
+        occasion: guest?.occasion || "",
+        theme: guest?.occasion || (["christmas","love","birthday","family","birth","friendship","gratitude","tribute","wedding","any"].includes(selectedTheme || "") ? selectedTheme : "love") as MusicalGift["theme"],
         photo_data: null,
         has_card: product !== "short",
         duration_seconds: ["15", "30"].includes(duration || "")
@@ -178,7 +190,8 @@ function Editor({
         details: {
           tone: "emotional",
           language: resolveGenerationLanguage(i18n.language),
-          style: i18n.language.startsWith('it') ? 'pop_italiano' : i18n.language.startsWith('es') ? 'pop_latino' : 'pop',
+          style: guest?.style || (i18n.language.startsWith('it') ? 'pop_italiano' : i18n.language.startsWith('es') ? 'pop_latino' : 'pop'),
+          story: guest?.story || "",
           fulfillment: product === "physical" ? "self_print" : "pickup",
           card_design: ["hearts","flowers","celebration","classic"].includes(selectedDesign || "") ? selectedDesign! : "hearts",
         },
@@ -204,7 +217,7 @@ function Editor({
     });
   }
   const previewAudio = useGiftAudio(form as MusicalGift);
-  const [step, setStep] = useState(0);
+  const [step, setStep] = useState(guest ? 1 : 0);
   const steps = giftWizardSteps(!!form.has_card);
   const stepIndex = Math.max(0, steps.indexOf(step));
   useEffect(() => { analytics.giftStep(product, step + 1); }, [product, step]);
@@ -212,6 +225,7 @@ function Editor({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
+  const [advancedOpen, setAdvancedOpen] = useState(!!(initial?.details?.relationship || initial?.details?.feelings || initial?.details?.notes));
   const patch = (p: Partial<MusicalGift>) =>
     setForm((old) => ({ ...old, ...p }));
   const details = (p: MusicalGift["details"]) =>
@@ -276,6 +290,7 @@ function Editor({
       .single();
     if (error) throw error;
     patch(data as unknown as Partial<MusicalGift>);
+    if (guest && guestPath && user?.id) clearLocalGuestDraft(guestPath,user.id);
     return id;
   };
   const finish = async (action?: string) => {
@@ -323,6 +338,7 @@ function Editor({
   );
   return (
     <GiftShell title={t(form.has_card ? "giftFlow.create" : "giftFlow.songOnly")}>
+      {guestPath && guestTokenForPath(guestPath) && !guest && <p role="status" className="mb-4 rounded-xl border border-border p-3 text-sm">{t("guest.expired")}</p>}
       <p className="mb-5 text-sm text-muted-foreground">
         {t("giftFlow.step", { current: stepIndex + 1, total: steps.length })}
       </p>
@@ -557,6 +573,7 @@ function Editor({
         )}
         {step === 1 && (
           <div className="space-y-5">
+            {guest && <p role="status" className="rounded-xl border border-primary/30 bg-primary/5 p-3 text-sm">{t("guest.restored")}</p>}
             {field("recipient_name", "recipient")}
             {field("sender_name", "sender")}
             {form.music_source === "new" && <p className="text-sm text-muted-foreground">{t("giftFlow.simplify.storyHelp")}</p>}
@@ -587,22 +604,21 @@ function Editor({
             {!form.has_card && field("dedication", "messageOptional", true)}
             {form.music_source === "new" && (
               <>
-                {(["relationship", "feelings", "story", "notes"] as const).map(
-                  (key) => (
-                    <div key={key} className="space-y-2">
-                      <Label htmlFor={"detail-" + key}>
-                        {t("giftFlow." + key)}
-                      </Label>
-                      <Textarea
-                        id={"detail-" + key}
-                        value={form.details?.[key] || ""}
-                        maxLength={key === "story" ? 6000 : 1000}
-                        rows={key === "story" ? 5 : 2}
-                        onChange={(e) => details({ [key]: e.target.value })}
-                      />
-                    </div>
-                  ),
-                )}
+                <div className="space-y-2">
+                  <Label htmlFor="detail-story">{t("giftFlow.story")}</Label>
+                  <Textarea id="detail-story" value={form.details?.story || ""} maxLength={6000} rows={5} onChange={e => details({story:e.target.value})} />
+                </div>
+                <details className="rounded-xl border border-border p-4" open={advancedOpen} onToggle={e=>setAdvancedOpen(e.currentTarget.open)}>
+                  <summary className="cursor-pointer font-medium">{t("guest.moreOptions")}</summary>
+                  <div className="mt-4 space-y-4">
+                    {(["relationship","feelings","notes"] as const).map(key => (
+                      <div key={key} className="space-y-2">
+                        <Label htmlFor={"detail-"+key}>{t("giftFlow."+key)}</Label>
+                        <Textarea id={"detail-"+key} value={form.details?.[key] || ""} maxLength={1000} rows={2} onChange={e=>details({[key]:e.target.value})} />
+                      </div>
+                    ))}
+                  </div>
+                </details>
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div className="space-y-2">
                     <Label htmlFor="tone">{t("giftFlow.tone")}</Label>
