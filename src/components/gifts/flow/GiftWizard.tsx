@@ -43,6 +43,8 @@ import { giftMarketQuote, formatGiftMarketQuote } from "@/lib/gift-price-display
 import { resolveGenerationLanguage } from '../../../../supabase/functions/_shared/generationLanguage';
 import { supabase } from "@/integrations/supabase/client";
 import GiftShell from "./GiftShell";
+import { useCommercialOffers } from "@/hooks/useCommercialOffers";
+import { preferredOffer, offerPath, type OfferProduct } from "@/lib/commercial-offers";
 import GiftExperience from "./GiftExperience";
 import PageLoader from "@/components/PageLoader";
 const selectClass =
@@ -55,7 +57,25 @@ export default function GiftWizard() {
   const draft = useGift(id);
   const availability = useGiftAvailability();
   const { t } = useTranslation("home");
+  const market = useCommercialOffers();
   if (loading) return <PageLoader />;
+  // Old public links must not send a new visitor into signup for an unavailable offer.
+  // Existing customer drafts remain editable without changing their chosen product or price.
+  if (!id && !user) {
+    if (market.loading) return <PageLoader />;
+    const requestedProduct = params.get("produto") || "digital";
+    const product = (["digital", "short", "physical"].includes(requestedProduct) ? requestedProduct : "digital") as OfferProduct;
+    const explicit = params.has("origem") && params.has("duracao");
+    const requested = { source: params.get("origem") === "existing" ? "existing" as const : "new" as const, duration: ["15", "30"].includes(params.get("duracao") || "") ? Number(params.get("duracao")) : null };
+    const options = market[product];
+    const selected = explicit ? options.find(o => o.source === requested.source && o.duration === requested.duration) : preferredOffer(options.filter(o => !params.has("origem") || o.source === requested.source), requested);
+    if (!selected) return <GiftShell title={t("giftFlow.create")}><p role="status" className="mb-5 text-muted-foreground">{t("conversion.notAvailable")}</p><Button asChild><Link to="/escolher-musica">{t("conversion.moreOptions")}</Link></Button></GiftShell>;
+    if (!explicit) {
+      const next = new URLSearchParams(offerPath(selected).split('?')[1]);
+      for (const key of ["tema", "modelo"]) if (params.has(key)) next.set(key, params.get(key)!);
+      return <Navigate to={"/presentes/novo?" + next.toString()} replace />;
+    }
+  }
   if (!user)
     return (
       <Navigate

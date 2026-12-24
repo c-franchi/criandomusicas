@@ -31,7 +31,8 @@ const SEO = ({
   const { i18n } = useTranslation();
   const locales: Record<string, string> = { 'pt-BR': 'pt_BR', en: 'en_US', es: 'es_ES', it: 'it_IT' };
   const fullTitle = title ? `${title} | ${SITE_NAME}` : tu('seoTitle', { brand: SITE_NAME });
-  const fullCanonical = `${BASE_URL}${canonical || pathname}`;
+  const siteBase = typeof window !== 'undefined' && ['creandomusica.it', 'www.creandomusica.it'].includes(window.location.hostname) ? 'https://creandomusica.it' : BASE_URL;
+  const fullCanonical = `${siteBase}${canonical || pathname}`;
   const fullImage = image?.startsWith('https://') ? image : undefined;
 
   return (
@@ -52,6 +53,7 @@ const SEO = ({
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
       )}
       
+      <meta name="googlebot" content={noIndex ? "noindex, nofollow" : "index, follow"} />
       {/* Open Graph */}
       <meta property="og:title" content={fullTitle} />
       <meta property="og:description" content={description} />

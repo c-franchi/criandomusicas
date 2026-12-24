@@ -661,11 +661,11 @@ const Auth = () => {
 
           <p className="text-xs text-center text-muted-foreground mt-6">
             {tCommon('legal.agreementPrefix', 'Ao continuar, você concorda com os')}{' '}
-            <Link to="/termos-de-uso" className="text-primary hover:underline">
+            <Link to="/termos" className="text-primary hover:underline">
               {tCommon('legal.termsOfUse', 'Termos de Uso')}
             </Link>{' '}
             {tCommon('legal.and', 'e a')}{' '}
-            <Link to="/politica-de-privacidade" className="text-primary hover:underline">
+            <Link to="/privacidade" className="text-primary hover:underline">
               {tCommon('legal.privacyPolicy', 'Política de Privacidade')}
             </Link>
           </p>

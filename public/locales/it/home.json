@@ -942,5 +942,17 @@
     "messagePlaceholder": "Scrivi qui la tua domanda o messaggio...",
     "sending": "Invio in corso...",
     "send": "Invia messaggio"
+  },
+  "conversion": {
+    "chooseOffer": "Scegli il regalo ideale. Scopri il prezzo prima di creare un account.",
+    "recommended": "Idea regalo",
+    "choose": "Scegli e personalizza",
+    "preview": "Vedi un esempio di biglietto",
+    "fullDescription": "Racconta la tua storia, scegli lo stile e approva il testo prima della produzione audio.",
+    "unavailable": "Non possiamo confermare un'offerta disponibile al momento. Riprova più tardi.",
+    "process": "Invia la storia, scegli il testo e segui la produzione. L'audio e il biglietto vengono consegnati dopo la revisione.",
+    "notAvailable": "Non disponibile al momento",
+    "from": "Da {{price}}",
+    "moreOptions": "Vedi le opzioni disponibili"
   }
 }

@@ -1,4 +1,5 @@
-import { useGiftAvailability } from '@/hooks/useGiftAvailability';
+import { useCommercialOffers } from '@/hooks/useCommercialOffers';
+import { formatGiftMarketQuote } from '@/lib/gift-price-display';
 import { Link } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -9,9 +10,9 @@ import { visibleGiftProducts } from './products';
 import './gifts.css';
 
 export default function MusicalGiftsSection() {
-  const { t } = useTranslation('home');
-  const { physicalEnabled } = useGiftAvailability();
-  const products = visibleGiftProducts(physicalEnabled);
+  const { t, i18n } = useTranslation('home');
+  const market = useCommercialOffers();
+  const products = visibleGiftProducts(market.physical.length > 0);
   useEffect(() => {
     if (window.location.hash === '#presentes-musicais') {
       document.getElementById('presentes-musicais')?.scrollIntoView();
@@ -33,6 +34,8 @@ export default function MusicalGiftsSection() {
                 <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-primary">{t(`gifts.products.${id}.name`)}</p>
                 <h3 className="mb-3 text-xl font-semibold leading-snug">{t(`gifts.products.${id}.cardTitle`)}</h3>
                 <p className="mb-6 text-sm leading-relaxed text-muted-foreground">{t(`gifts.products.${id}.description`)}</p>
+                {market.country && market[id].length > 0 && <p className="mb-4 mt-auto text-lg font-bold">{t('conversion.from', { price: formatGiftMarketQuote(Math.min(...(market[id].some(o => o.source === 'new') ? market[id].filter(o => o.source === 'new') : market[id]).map(o => o.cents)), market.country, i18n.language) })}</p>}
+                {market[id].length === 0 && !market.loading && <p className="mb-3 text-xs text-muted-foreground">{t('conversion.notAvailable')}</p>}
                 <Button asChild variant="outline" className="mt-auto h-auto min-h-12 whitespace-normal py-3 text-left"><Link to={path}>{t(`gifts.products.${id}.cta`)}<ArrowUpRight className="ml-auto shrink-0" /></Link></Button>
               </div>
             </article>

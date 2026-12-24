@@ -942,5 +942,17 @@
     "messagePlaceholder": "Type your question or message here...",
     "sending": "Sending...",
     "send": "Send Message"
+  },
+  "conversion": {
+    "chooseOffer": "Choose your gift. See the price before creating an account.",
+    "recommended": "Gift suggestion",
+    "choose": "Choose and personalize",
+    "preview": "See a sample card",
+    "fullDescription": "Tell your story, choose a style and approve the lyrics before audio production.",
+    "unavailable": "We cannot confirm an available offer right now. Please try again later.",
+    "process": "Send your story, choose the lyrics and track production. Audio and the card are released after review.",
+    "notAvailable": "Currently unavailable",
+    "from": "From {{price}}",
+    "moreOptions": "See available options"
   }
 }

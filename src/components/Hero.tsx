@@ -8,9 +8,15 @@ import heroDesktop from "@/assets/hero-bg-desktop.jpg";
 import heroMobile from "@/assets/hero-bg-mobile.jpg";
 import AppHeader from "@/components/AppHeader";
 import { trackEvent } from "@/lib/analytics";
+import { useCommercialOffers } from "@/hooks/useCommercialOffers";
+import { formatGiftMarketQuote } from "@/lib/gift-price-display";
 
 const Hero = () => {
-  const { t } = useTranslation('home');
+  const { t, i18n } = useTranslation('home');
+  const market = useCommercialOffers();
+  const prices = [...market.digital, ...market.short, ...market.physical].filter(o => o.source === 'new').map(o => o.cents);
+  if (market.full !== null) prices.push(market.full);
+  const from = market.country && prices.length ? formatGiftMarketQuote(Math.min(...prices), market.country, i18n.language) : null;
   const { user } = useAuth();
   const { isAdmin } = useAdminRole(user?.id);
   const translatedOccasions = t('marketing.occasions', { returnObjects: true });
@@ -34,6 +40,8 @@ const Hero = () => {
           </Button>
           <Button asChild variant="outline" size="lg" className="h-auto min-h-12 py-4 whitespace-normal"><a href="#exemplos"><Play className="w-4 h-4 mr-2" />{t('hero.ctaExamples')}</a></Button>
         </div>
+        {from && <p className="mt-4 font-semibold text-primary" aria-live="polite">{t('conversion.from', { price: from })}</p>}
+        <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">{t('conversion.chooseOffer')}</p>
         <div className="flex flex-wrap justify-center gap-x-2 gap-y-1 mt-4">
           {user && <Button asChild variant="ghost" size="sm"><Link to="/dashboard" id="tour-dashboard-link"><LayoutDashboard className="w-4 h-4 mr-2" />{t('hero.ctaDashboard')}</Link></Button>}
           {isAdmin && <Button asChild variant="ghost" size="sm"><Link to="/admin"><LayoutDashboard className="w-4 h-4 mr-2" />{t('marketing.admin')}</Link></Button>}
