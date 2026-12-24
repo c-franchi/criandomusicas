@@ -344,5 +344,6 @@
     "formats": "JPG, PNG or WEBP • Max. 10MB",
     "asIs": "The image will be used as-is for the song cover.",
     "enhance": "The AI will enhance the image to create an artistic cover."
-  }
+  },
+  "cancel": "Cancel"
 }

@@ -19,7 +19,9 @@
     "customLyric": "Custom Lyrics",
     "instrumental": "Instrumental",
     "personalizedMusic": "Personalized Music",
-    "toDefine": "To be defined"
+    "toDefine": "To be defined",
+    "instrumentalWarningTitle": "You're ordering an INSTRUMENTAL song",
+    "instrumentalWarningBody": "This song will have ONLY instruments — no lyrics, voice or singing. If you want to honor someone with a sung message, go back and choose \"Sung Song\"."
   },
   "credits": {
     "title": "Use Available Credit",

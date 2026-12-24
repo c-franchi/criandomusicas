@@ -1,4 +1,5 @@
 // Music Genres Images
+import { regionalStyles } from '../../../supabase/functions/_shared/regionalStyles';
 import popImg from './genres/pop.jpg';
 import rockImg from './genres/rock.jpg';
 import rapImg from './genres/rap.jpg';
@@ -195,6 +196,9 @@ export const genreImages: Record<string, string> = {
   cinematico: cinematicoImg,
   reggae: reggaeImg,
 };
+for (const style of [...regionalStyles.it, ...regionalStyles.es]) {
+  genreImages[style.id] = genreImages[style.image] || popImg;
+}
 
 export const typeImages: Record<string, string> = {
   homenagem: homenagemImg,

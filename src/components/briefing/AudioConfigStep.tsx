@@ -8,12 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
+import { useBriefingTranslations } from '@/hooks/useBriefingTranslations';
 
 type SectionType = "VERSE" | "CHORUS" | "INTRO_MONOLOGUE" | "BRIDGE";
 type ModeType = "keep_exact" | "light_edit";
 type VoiceType = "male" | "female"; // ✅ NOVO
-
-const STYLE_OPTIONS = ["Pop", "MPB", "Sertanejo Raiz", "Sertanejo Universitário", "Rock", "Gospel", "Pagode", "Bossa Nova", "Forró", "Reggae"];
 
 interface AudioConfigStepProps {
   transcript: string;
@@ -57,6 +56,9 @@ export const AudioConfigStep = ({
   onGenerate,
 }: AudioConfigStepProps) => {
   const { t: tb } = useTranslation('uiBriefing');
+  const { styleOptions } = useBriefingTranslations();
+  const choices = styleOptions.filter(option => option.id !== 'outros');
+  const selectedChoice = choices.find(option => option.id === style || option.label === style);
   const SECTION_OPTIONS = [
     { id: "VERSE" as const, label: tb('text065'), emoji: "🎵", desc: tb('text066') },
     { id: "CHORUS" as const, label: tb('text067'), emoji: "🔁", desc: tb('text068') },
@@ -210,27 +212,27 @@ export const AudioConfigStep = ({
       <div className="space-y-2">
         <label className="text-sm font-semibold">{tb('text093')}</label>
         <div className="flex flex-wrap gap-2">
-          {STYLE_OPTIONS.map((s) => (
-            <Badge
-              key={s}
-              variant={style === s ? "default" : "outline"}
-              className="cursor-pointer"
+          {choices.map((s) => (
+            <Button
+              key={s.id}
+              size="sm"
+              variant={selectedChoice?.id === s.id ? "default" : "outline"}
+              aria-pressed={selectedChoice?.id === s.id}
               onClick={() => {
-                onStyleChange(s);
+                onStyleChange(s.id);
               }}
             >
-              {s}
-            </Badge>
+              {s.label}
+            </Button>
           ))}
-          <Badge
-            variant={style !== "" && !STYLE_OPTIONS.includes(style) ? "default" : "outline"}
-            className="cursor-pointer"
+          <Button size="sm"
+            variant={style !== "" && !selectedChoice ? "default" : "outline"}
             onClick={() => onStyleChange("__custom__")}
           >
             {tb('text094')}
-          </Badge>
+          </Button>
         </div>
-        {(style === "__custom__" || (style !== "" && !STYLE_OPTIONS.includes(style) && style !== "__custom__")) && (
+        {(style === "__custom__" || (style !== "" && !selectedChoice && style !== "__custom__")) && (
           <Input
             value={style === "__custom__" ? "" : style}
             onChange={(e) => onStyleChange(e.target.value || "__custom__")}

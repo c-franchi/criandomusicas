@@ -924,5 +924,23 @@
       "failed": "Invio non riuscito",
       "test_skipped": "Test: email non inviata"
     }
+  },
+  "contact": {
+    "successTitle": "Messaggio inviato!",
+    "successDescription": "Ti risponderemo presto all'email indicata.",
+    "errorTitle": "Errore nell'invio",
+    "errorDescription": "Riprova o contattaci su WhatsApp.",
+    "title": "Contattaci",
+    "subtitle": "Invia la tua domanda o messaggio e ti risponderemo via email.",
+    "name": "Nome",
+    "namePlaceholder": "Il tuo nome completo",
+    "email": "Email",
+    "emailPlaceholder": "tua@email.com",
+    "subject": "Oggetto",
+    "subjectPlaceholder": "Di cosa vuoi parlare?",
+    "message": "Messaggio",
+    "messagePlaceholder": "Scrivi qui la tua domanda o messaggio...",
+    "sending": "Invio in corso...",
+    "send": "Invia messaggio"
   }
 }

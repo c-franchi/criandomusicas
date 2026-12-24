@@ -47,7 +47,9 @@
     "back": "Indietro",
     "confirm": "Conferma",
     "edit": "Modifica",
-    "optional": "(opzionale)"
+    "optional": "(opzionale)",
+    "createTitle": "Crea la tua canzone",
+    "previousQuestion": "Torna alla domanda precedente"
   },
   "steps": {
     "isInstrumental": {
@@ -651,7 +653,8 @@
     "voiceTitle": "Tipo vocale",
     "createButton": "Crea Musica",
     "hint": "L'IA completerà i dettagli automaticamente",
-    "switchToDetailed": "Crea la tua musica con più dettagli",
+    "switchToDetailed": "Crea in Modalità Completa",
+    "switchToDetailedDescription": "Scegli ogni dettaglio e approva il testo prima della produzione",
     "songNameTitle": "Nome della canzone",
     "songNamePlaceholder": "Lascia vuoto per generare automaticamente",
     "optional": "(opzionale)",
@@ -662,7 +665,22 @@
     "almostThere": "Quasi fatto!",
     "inProduction": "Musica in produzione!",
     "deliveryNotice": "Riceverai la tua musica entro 12 ore. Segui dalla dashboard.",
-    "deliveryTime": "La tua musica sarà consegnata entro 12 ore ⏰"
+    "deliveryTime": "La tua musica sarà consegnata entro 12 ore ⏰",
+    "helpTour": "Vedi tutorial",
+    "promptPlaceholderDetailed": "Es.: Una canzone di compleanno per mia mamma Anna, che ama la musica italiana e compie 60 anni. È affettuosa e ama i fiori.\n\nConsiglio: più dettagli dai (nomi, età, gusti, momenti speciali), migliore sarà la tua canzone!",
+    "stopRecording": "Ferma registrazione",
+    "recordAudio": "Detta testo",
+    "stopRecord": "Ferma",
+    "record": "Detta",
+    "charLimitReached": "Hai raggiunto il limite di 500 caratteri. Per testi più lunghi usa la modalità completa!",
+    "copied": "Copiato!",
+    "copyAndSwitch": "Copia il testo e passa alla modalità completa",
+    "noTitleConfirm": {
+      "title": "Creare la canzone senza titolo?",
+      "description": "Non hai dato un nome alla tua canzone. Vuoi che l'IA generi un titolo automaticamente?",
+      "cancel": "Torna indietro e aggiungi un titolo",
+      "confirm": "Sì, genera automaticamente"
+    }
   },
   "noCreditModal": {
     "title": "Crediti insufficienti",

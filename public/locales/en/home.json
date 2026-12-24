@@ -924,5 +924,23 @@
       "failed": "Sending failed",
       "test_skipped": "Test: no email sent"
     }
+  },
+  "contact": {
+    "successTitle": "Message sent!",
+    "successDescription": "We'll reply soon to the email provided.",
+    "errorTitle": "Error sending",
+    "errorDescription": "Try again or contact us on WhatsApp.",
+    "title": "Contact Us",
+    "subtitle": "Send your question or message and we'll reply by email.",
+    "name": "Name",
+    "namePlaceholder": "Your full name",
+    "email": "Email",
+    "emailPlaceholder": "you@email.com",
+    "subject": "Subject",
+    "subjectPlaceholder": "What would you like to talk about?",
+    "message": "Message",
+    "messagePlaceholder": "Type your question or message here...",
+    "sending": "Sending...",
+    "send": "Send Message"
   }
 }

@@ -36,11 +36,11 @@ import {
 import {
   giftThemes,
   prepareGiftPhoto,
-  quoteGift,
   type MusicalGift,
 } from "@/lib/gifts";
 import { mapGiftProduction } from "@/lib/briefingPurpose";
-import { formatGiftOfferPrice } from "@/lib/gift-price-display";
+import { giftMarketQuote, formatGiftMarketQuote } from "@/lib/gift-price-display";
+import { resolveGenerationLanguage } from '../../../../supabase/functions/_shared/generationLanguage';
 import { supabase } from "@/integrations/supabase/client";
 import GiftShell from "./GiftShell";
 import GiftExperience from "./GiftExperience";
@@ -121,7 +121,7 @@ function Editor({
 }) {
   const { t, i18n } = useTranslation("home");
   const { user } = useAuth();
-  const { pixAvailable } = usePaymentAccess();
+  const { pixAvailable, country } = usePaymentAccess();
   const { isAdmin } = useAdminRole(user?.id);
   const nav = useNavigate();
   useFlowBusy(true);
@@ -157,8 +157,8 @@ function Editor({
         available_from: null,
         details: {
           tone: "emotional",
-          language: "Português",
-          style: "pop",
+          language: resolveGenerationLanguage(i18n.language),
+          style: i18n.language.startsWith('it') ? 'pop_italiano' : i18n.language.startsWith('es') ? 'pop_latino' : 'pop',
           fulfillment: product === "physical" ? "self_print" : "pickup",
           card_design: ["hearts","flowers","celebration","classic"].includes(selectedDesign || "") ? selectedDesign! : "hearts",
         },
@@ -263,7 +263,7 @@ function Editor({
     setError("");
     try {
       const id = await persist();
-      const result = action ? await commands.action(id, action) : null;
+      const result = action ? await commands.action(id, action, { market: country && country !== 'BR' ? 'IT' : 'BR' }) : null;
       toast({ title: t("giftFlow.saved") });
       nav(
         (action === "submit" && result?.checkout_order_id && (analytics.giftSubmit(product), true))
@@ -276,16 +276,10 @@ function Editor({
       setBusy(false);
     }
   };
-  const total = catalog.data
-    ? quoteGift(
-        form as MusicalGift,
-        catalog.data.prices,
-        catalog.data.operations,
-      )
-    : null;
+  const total = giftMarketQuote(form as MusicalGift, country, catalog.data);
   const formattedTotal = total === null
     ? null
-    : formatGiftOfferPrice(total, form as MusicalGift, i18n.language);
+    : country ? formatGiftMarketQuote(total, country, i18n.language) : null;
   const field = (key: keyof MusicalGift, label: string, multiline = false) => (
     <div className="space-y-2">
       <Label htmlFor={"gift-" + key}>{t("giftFlow." + label)}</Label>
@@ -614,12 +608,18 @@ function Editor({
                   {(["language"] as const).map((key) => (
                     <div key={key} className="space-y-2">
                       <Label htmlFor={key}>{t("giftFlow." + key)}</Label>
-                      <Input
+                      <select
                         id={key}
-                        maxLength={100}
+                        className={selectClass}
                         value={form.details?.[key] || ""}
                         onChange={(e) => details({ [key]: e.target.value })}
-                      />
+                      >
+                        {form.details?.language && !['pt-BR', 'en', 'es', 'it'].includes(form.details.language) && <option value={form.details.language}>{form.details.language}</option>}
+                        <option value="pt-BR">Português</option>
+                        <option value="en">English</option>
+                        <option value="es">Español</option>
+                        <option value="it">Italiano</option>
+                      </select>
                     </div>
                   ))}
                 </div>

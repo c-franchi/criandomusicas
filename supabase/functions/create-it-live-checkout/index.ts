@@ -2,7 +2,7 @@
 import Stripe from "npm:stripe@23.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 import { isItalySandboxOrder } from "../_shared/sandboxOrder.ts";
-import { IT_LIVE_ACCOUNT_ID, IT_LIVE_ALLOWED_ORDER_PLANS, IT_LIVE_KEY_NAME, IT_LIVE_MUSIC_FULL, IT_LIVE_WEBHOOK_NAME, isLiveStripeKey, itLiveReturnOrigin, livePriceMatches, itLiveItemForOrderPlan, IT_LIVE_PACKAGE_3 } from "../_shared/itLiveCheckout.ts";
+import { IT_LIVE_ACCOUNT_ID, IT_LIVE_ALLOWED_ORDER_PLANS, IT_LIVE_KEY_NAME, IT_LIVE_MUSIC_FULL, IT_LIVE_WEBHOOK_NAME, isLiveStripeKey, itLiveGiftQuote, itLiveReturnOrigin, livePriceMatches, itLiveItemForOrderPlan, IT_LIVE_PACKAGE_3 } from "../_shared/itLiveCheckout.ts";
 import { isUuid } from "../_shared/itTestCheckout.ts";
 import { itVoucherMessage, quoteItLiveVoucher } from "../_shared/itLiveVoucher.ts";
 
@@ -32,16 +32,19 @@ Deno.serve(async (req) => {
 
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
   if (await isItalySandboxOrder(admin, orderId)) return json({ error: "sandbox_order", code: "it_live_unavailable" }, 409);
-  const { data: order } = await admin.from("orders").select("id,user_id,payment_status,status,plan_id").eq("id", orderId).maybeSingle();
+  const { data: order } = await admin.from("orders").select("id,user_id,payment_status,status,plan_id,amount").eq("id", orderId).maybeSingle();
   if (!order || order.user_id !== userId) return json({ error: "forbidden" }, 403);
   if (order.payment_status === "PAID" || ["PAID", "CANCELLED", "COMPLETED"].includes(String(order.status))) return json({ error: "not_payable", code: "it_live_not_payable" }, 409);
-  const { data: gift } = await admin.from("musical_gifts").select("id").eq("checkout_order_id", orderId).maybeSingle();
-  if (gift) return json({ error: "gift_unavailable", code: "it_live_unavailable" }, 409);
-  const item = itLiveItemForOrderPlan(order.plan_id);
-  if (!item || (order.plan_id && !IT_LIVE_ALLOWED_ORDER_PLANS.includes(order.plan_id))) return json({ error: "plan_unavailable", code: "it_live_unavailable" }, 409);
+  const { data: gift, error: giftError } = await admin.from("musical_gifts").select("id,owner_id,product,music_source,duration_seconds,has_card,plan_id,amount_cents,payment_confirmed_at,stripe_session_id,is_test").eq("checkout_order_id", orderId).maybeSingle();
+  if (giftError) return json({ error: 'gift_unavailable' }, 503);
+  const giftQuote = gift && !gift.is_test && gift.owner_id === userId && !gift.payment_confirmed_at && !gift.stripe_session_id && gift.amount_cents === order.amount
+    ? itLiveGiftQuote(gift)
+    : null;
+  const item = gift ? giftQuote?.item : itLiveItemForOrderPlan(order.plan_id);
+  const base = gift ? giftQuote?.amount : item?.unit_amount;
+  if (!item || base === undefined || (!gift && order.plan_id && !IT_LIVE_ALLOWED_ORDER_PLANS.includes(order.plan_id))) return json({ error: "plan_unavailable", code: "it_live_unavailable" }, 409);
 
   // Vouchers are re-validated on the server for every quote and checkout; the client never sends an amount.
-  const base = item.unit_amount;
   let voucher: { id: string; code: string; discount: number; final: number } | null = null;
   const rawCode = typeof body?.voucherCode === "string" ? body.voucherCode.trim().toUpperCase().slice(0, 64) : "";
   if (rawCode) {
@@ -74,7 +77,7 @@ Deno.serve(async (req) => {
       mode: "payment",
       managed_payments: { enabled: false },
       adaptive_pricing: { enabled: false },
-      line_items: [voucher
+      line_items: [voucher || amount !== item.unit_amount
         ? { price_data: { currency: "eur", product: item.product_id, unit_amount: amount, tax_behavior: price.tax_behavior ?? undefined }, quantity: 1 }
         : { price: price.id, quantity: 1 }],
       success_url: `${origin}/pagamento-sucesso?order_id=${orderId}&it_payment=${row.id}`,

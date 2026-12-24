@@ -68,7 +68,8 @@
     "quickCreate": "Criar Rápido",
     "createVocal": "Criar Música Vocal",
     "createInstrumental": "Criar Instrumental",
-    "createCustomLyric": "Já Tenho a Letra"
+    "createCustomLyric": "Já Tenho a Letra",
+    "createAudio": "Criar por Áudio"
   },
   "deleteDialog": {
     "title": "Excluir pedido?",
@@ -381,7 +382,14 @@
     "musicalStyleConfigured": "Estilo musical configurado",
     "musicProductionSoon": "Produção da música (em breve)",
     "goToDashboard": "Ir para Dashboard",
-    "produceMusicSoon": "Produzir Música (Em Breve)"
+    "produceMusicSoon": "Produzir Música (Em Breve)",
+    "editableNotice": "✏️ Letra editável — clique no texto para alterar",
+    "editableNoticeDesc": "Altere palavras, frases ou versos diretamente. Suas edições serão salvas ao aprovar.",
+    "editLyricPlaceholder": "Edite a letra diretamente aqui...",
+    "clickToEditBelow": "Selecionada — edite abaixo antes de aprovar",
+    "finetuneTitle": "Ajuste fino da letra selecionada",
+    "finetuneDescription": "Edite diretamente o texto abaixo para fazer ajustes pontuais antes de enviar para produção",
+    "redirectingToDashboard": "Redirecionando para o painel em 3 segundos..."
   },
   "receivedCredits": {
     "youHave": "Você tem",
@@ -399,5 +407,38 @@
     "acceptedDesc": "O crédito foi adicionado à sua conta.",
     "errorTitle": "Erro ao aceitar",
     "errorDesc": "Tente novamente ou contate o suporte."
+  },
+  "review": {
+    "updated": "Avaliação atualizada!",
+    "updatedDesc": "Obrigado por atualizar seu feedback",
+    "submitted": "Avaliação enviada!",
+    "thankYou": "Muito obrigado pelo seu feedback! 💜",
+    "error": "Erro ao enviar avaliação",
+    "tryAgain": "Tente novamente mais tarde",
+    "thankYouTitle": "Obrigado pela sua avaliação!",
+    "feedbackImportant": "Seu feedback é muito importante para nós",
+    "profilePromptTitle": "Complete seu perfil!",
+    "profilePromptDesc": "Adicione uma foto e nome para que sua avaliação apareça completa na página inicial.",
+    "goToProfile": "Completar Perfil",
+    "editTitle": "Editar Avaliação",
+    "title": "Avalie sua Música",
+    "rateQuestion": "Como você avalia sua música?",
+    "ratingLabels": {
+      "click": "Clique para avaliar",
+      "1": "Precisa melhorar",
+      "2": "Regular",
+      "3": "Boa",
+      "4": "Muito boa!",
+      "5": "Incrível! 🎉"
+    },
+    "commentLabel": "Deixe um comentário (opcional)",
+    "commentPlaceholder": "Conte-nos o que achou da sua música...",
+    "characters": "caracteres",
+    "publicLabel": "Permitir que minha avaliação seja exibida publicamente",
+    "sampleLabel": "Permitir uso da minha música como exemplo na plataforma",
+    "sampleDesc": "Sua música poderá ser usada para inspirar outros clientes",
+    "submitting": "Enviando...",
+    "update": "Atualizar Avaliação",
+    "submit": "Enviar Avaliação"
   }
 }

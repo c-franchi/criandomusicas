@@ -12,7 +12,7 @@ export default function GiftBriefingSummary({ gift }: { gift: Partial<MusicalGif
     ...(gift.music_source === 'new' ? [
       ['style', styleOptions.find(s => s.id === d.style)?.label || d.style],
       ['tone', d.tone ? t('giftFlow.tones.' + d.tone, { defaultValue: d.tone }) : ''],
-      ['language', d.language], ['relationship', d.relationship],
+      ['language', ({ it: 'Italiano', es: 'Español', en: 'English', 'pt-BR': 'Português' } as Record<string, string>)[d.language || ''] || d.language], ['relationship', d.relationship],
       ['feelings', d.feelings], ['story', d.story], ['notes', d.notes],
     ] : []), ['dedication', gift.dedication],
   ].filter(([, value]) => typeof value === 'string' && value.trim());

@@ -391,7 +391,7 @@ function GiftAdminDetail({ id }: { id: string }) {
             >
               {t("giftFlow.revoke")}
             </Button>
-            <><Button variant="outline" disabled={busy||g.is_test} onClick={()=>void retryReady()} className="mb-4 min-h-12">{t('giftFlow.retryReady')}</Button><GiftShare url={url} recipient={g.recipient_name}/></>
+            <><Button variant="outline" disabled={busy||g.is_test} onClick={()=>void retryReady()} className="mb-4 min-h-12">{t('giftFlow.retryReady')}</Button><GiftShare url={url} recipient={g.recipient_name} language={(g.details as {language?:string}|null)?.language}/></>
             <GiftQr url={url} />
             {g.product === "physical" && (
               <>

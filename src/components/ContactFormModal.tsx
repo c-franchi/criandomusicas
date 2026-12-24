@@ -34,7 +34,7 @@ interface ContactFormModalProps {
 }
 
 const ContactFormModal = ({ open, onOpenChange }: ContactFormModalProps) => {
-  const { t } = useTranslation('home');
+  const { t, i18n } = useTranslation('home');
   const { toast } = useToast();
   const [sending, setSending] = useState(false);
 
@@ -51,7 +51,7 @@ const ContactFormModal = ({ open, onOpenChange }: ContactFormModalProps) => {
     setSending(true);
     try {
       const { error } = await supabase.functions.invoke('send-contact-email', {
-        body: data,
+        body: { ...data, language: i18n.language },
       });
 
       if (error) throw error;

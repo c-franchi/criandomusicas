@@ -344,5 +344,6 @@
     "formats": "JPG, PNG ou WEBP • Máx. 10MB",
     "asIs": "A imagem será usada como está para a capa da música.",
     "enhance": "A IA vai aprimorar a imagem para criar uma capa artística."
-  }
+  },
+  "cancel": "Cancelar"
 }

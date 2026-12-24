@@ -924,5 +924,23 @@
       "failed": "Error de envío",
       "test_skipped": "Prueba: correo no enviado"
     }
+  },
+  "contact": {
+    "successTitle": "¡Mensaje enviado!",
+    "successDescription": "Responderemos pronto al email indicado.",
+    "errorTitle": "Error al enviar",
+    "errorDescription": "Inténtalo de nuevo o escríbenos por WhatsApp.",
+    "title": "Contáctanos",
+    "subtitle": "Envía tu duda o mensaje y te responderemos por email.",
+    "name": "Nombre",
+    "namePlaceholder": "Tu nombre completo",
+    "email": "Email",
+    "emailPlaceholder": "tu@email.com",
+    "subject": "Asunto",
+    "subjectPlaceholder": "¿Sobre qué quieres hablar?",
+    "message": "Mensaje",
+    "messagePlaceholder": "Escribe tu duda o mensaje aquí...",
+    "sending": "Enviando...",
+    "send": "Enviar mensaje"
   }
 }
