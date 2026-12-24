@@ -25,10 +25,12 @@ export function quoteItLiveVoucher(v: ItVoucher, base: number, userUses: number,
   if (v.max_uses_per_user !== null && userUses >= v.max_uses_per_user) return { ok: false, error: 'user_limit' };
   if (v.plan_ids && v.plan_ids.length > 0 && !v.plan_ids.includes(String(planId || 'single')) && !v.plan_ids.includes(itVoucherPlanFamily(planId))) return { ok: false, error: 'plan' };
   if (v.discount_type !== 'percent') return { ok: false, error: 'currency' };
-  const discount = Math.round(base * Math.min(100, Math.max(0, v.discount_value)) / 100);
-  const final = base - discount;
-  if (final < IT_LIVE_MIN_CHARGE_CENTS) return { ok: false, error: 'below_minimum' };
-  return { ok: true, discount, final };
+  const requestedDiscount = Math.round(base * Math.min(100, Math.max(0, v.discount_value)) / 100);
+  const requestedFinal = base - requestedDiscount;
+  if (requestedFinal <= 0) return { ok: false, error: 'below_minimum' };
+  // Stripe cannot charge below €0.50. Reduce the discount, never increase the charge above the catalog price.
+  const final = Math.max(IT_LIVE_MIN_CHARGE_CENTS, requestedFinal);
+  return { ok: true, discount: base - final, final };
 }
 
 const MESSAGES: Record<string, Record<string, string>> = {

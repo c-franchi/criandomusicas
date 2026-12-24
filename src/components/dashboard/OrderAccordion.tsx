@@ -1,5 +1,6 @@
 import i18n from "@/lib/i18n";
 import { formatOrderAmount } from "@/lib/order-price-display";
+import { giftEuroAmount } from "@/lib/gift-price-display";
 import { useGiftList } from "@/hooks/useMusicalGifts";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
@@ -109,7 +110,7 @@ export const OrderAccordion = ({
                     </Badge>
                   )}
                   <span className="font-bold text-primary text-xs sm:text-sm hidden sm:block">
-                    {formatOrderAmount(order.amount || 0, i18n.resolvedLanguage || i18n.language || 'pt-BR', (order as { plan_id?: string | null }).plan_id)}
+                    {formatOrderAmount(order.amount || 0, i18n.resolvedLanguage || i18n.language || 'pt-BR', (order as { plan_id?: string | null }).plan_id, gift ? giftEuroAmount(gift) : undefined)}
                   </span>
                 </div>
               </div>
@@ -144,7 +145,7 @@ export const OrderAccordion = ({
                     </Badge>
                   )}
                   <span className="text-xs text-muted-foreground sm:hidden font-bold">
-                    {formatOrderAmount(order.amount || 0, i18n.resolvedLanguage || i18n.language || 'pt-BR', (order as { plan_id?: string | null }).plan_id)}
+                    {formatOrderAmount(order.amount || 0, i18n.resolvedLanguage || i18n.language || 'pt-BR', (order as { plan_id?: string | null }).plan_id, gift ? giftEuroAmount(gift) : undefined)}
                   </span>
                 </div>
 

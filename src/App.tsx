@@ -7,7 +7,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { usePWAUpdate } from "@/hooks/usePWAUpdate";
 import PageLoader from "@/components/PageLoader";
@@ -149,6 +149,8 @@ const App = () => (
               <Route path="/install" element={<Install />} />
               <Route path="/privacidade" element={<PrivacyPolicy />} />
               <Route path="/termos" element={<TermsOfUse />} />
+              <Route path="/termos-de-uso" element={<Navigate to="/termos" replace />} />
+              <Route path="/politica-de-privacidade" element={<Navigate to="/privacidade" replace />} />
               <Route path="/regras" element={<MusicRules />} />
               <Route path="/m/:orderId" element={<MusicShare />} />
               <Route path="/m/:orderId/:version" element={<MusicShare />} />

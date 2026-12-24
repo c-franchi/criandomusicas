@@ -15,6 +15,9 @@ describe("Italian euro vouchers", () => {
   test("100% voucher is refused (below €0.50 minimum)", () => {
     expect(quoteItLiveVoucher(v({ discount_value: 100 }), 1999, 0).ok).toBe(false);
   });
+  test("95% short-gift voucher starts at €4,99 and respects Stripe's €0,50 minimum", () => {
+    expect(quoteItLiveVoucher(v({ discount_value: 95 }), 499, 0, new Date(), "gift_short_15")).toEqual({ ok: true, discount: 449, final: 50 });
+  });
   test("voucher limited to another plan is refused", () => {
     expect(quoteItLiveVoucher(v({ plan_ids: ["package"] }), 1999, 0)).toEqual({ ok: false, error: "plan" });
   });

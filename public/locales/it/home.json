@@ -924,5 +924,35 @@
       "failed": "Invio non riuscito",
       "test_skipped": "Test: email non inviata"
     }
+  },
+  "contact": {
+    "successTitle": "Messaggio inviato!",
+    "successDescription": "Ti risponderemo presto all'email indicata.",
+    "errorTitle": "Errore nell'invio",
+    "errorDescription": "Riprova o contattaci su WhatsApp.",
+    "title": "Contattaci",
+    "subtitle": "Invia la tua domanda o messaggio e ti risponderemo via email.",
+    "name": "Nome",
+    "namePlaceholder": "Il tuo nome completo",
+    "email": "Email",
+    "emailPlaceholder": "tua@email.com",
+    "subject": "Oggetto",
+    "subjectPlaceholder": "Di cosa vuoi parlare?",
+    "message": "Messaggio",
+    "messagePlaceholder": "Scrivi qui la tua domanda o messaggio...",
+    "sending": "Invio in corso...",
+    "send": "Invia messaggio"
+  },
+  "conversion": {
+    "chooseOffer": "Scegli il regalo ideale. Scopri il prezzo prima di creare un account.",
+    "recommended": "Idea regalo",
+    "choose": "Scegli e personalizza",
+    "preview": "Vedi un esempio di biglietto",
+    "fullDescription": "Racconta la tua storia, scegli lo stile e approva il testo prima della produzione audio.",
+    "unavailable": "Non possiamo confermare un'offerta disponibile al momento. Riprova più tardi.",
+    "process": "Invia la storia, scegli il testo e segui la produzione. L'audio e il biglietto vengono consegnati dopo la revisione.",
+    "notAvailable": "Non disponibile al momento",
+    "from": "Da {{price}}",
+    "moreOptions": "Vedi le opzioni disponibili"
   }
 }

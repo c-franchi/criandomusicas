@@ -378,6 +378,7 @@ const AdminDashboard = () => {
             body: {
               orderId,
               isInstrumental: true,
+              language: orderData.language,
               briefing
             }
           });
@@ -396,6 +397,7 @@ const AdminDashboard = () => {
             body: {
               orderId,
               story: orderData.story,
+              language: orderData.language,
               briefing
             }
           });
@@ -1601,6 +1603,7 @@ const AdminDashboard = () => {
                                   body: {
                                     orderId: order.id,
                                     isInstrumental: true,
+                                    language: orderData.language,
                                     briefing
                                   }
                                 });

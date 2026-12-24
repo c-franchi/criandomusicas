@@ -47,7 +47,9 @@
     "back": "Volver",
     "confirm": "Confirmar",
     "edit": "Editar",
-    "optional": "(opcional)"
+    "optional": "(opcional)",
+    "createTitle": "Crea tu canción",
+    "previousQuestion": "Volver a la pregunta anterior"
   },
   "steps": {
     "isInstrumental": {
@@ -651,7 +653,8 @@
     "voiceTitle": "Tipo vocal",
     "createButton": "Crear Música",
     "hint": "La IA completará los detalles automáticamente",
-    "switchToDetailed": "Crea tu música con más detalles",
+    "switchToDetailed": "Crear en Modo Completo",
+    "switchToDetailedDescription": "Elige cada detalle y aprueba la letra antes de la producción",
     "songNameTitle": "Nombre de la canción",
     "songNamePlaceholder": "Deja vacío para generar automáticamente",
     "optional": "(opcional)",
@@ -662,7 +665,22 @@
     "almostThere": "¡Casi listo!",
     "inProduction": "¡Música en producción!",
     "deliveryNotice": "Recibirás tu música en hasta 12 horas. Sigue en el panel.",
-    "deliveryTime": "Tu música será entregada en hasta 12 horas ⏰"
+    "deliveryTime": "Tu música será entregada en hasta 12 horas ⏰",
+    "helpTour": "Ver tutorial",
+    "promptPlaceholderDetailed": "Ej.: Una canción de cumpleaños para mi madre Ana, que ama el bolero y cumple 60 años. Es cariñosa y le encantan las flores.\n\nConsejo: ¡Cuantos más detalles (nombres, edad, gustos, momentos especiales), mejor será tu canción!",
+    "stopRecording": "Detener grabación",
+    "recordAudio": "Dictar texto",
+    "stopRecord": "Detener",
+    "record": "Dictar",
+    "charLimitReached": "Alcanzaste el límite de 500 caracteres. Para textos más largos, ¡usa el modo completo!",
+    "copied": "¡Copiado!",
+    "copyAndSwitch": "Copiar texto e ir al modo completo",
+    "noTitleConfirm": {
+      "title": "¿Crear canción sin título?",
+      "description": "No has puesto nombre a tu canción. ¿Quieres que la IA genere un título automáticamente?",
+      "cancel": "Volver y añadir título",
+      "confirm": "Sí, generar automáticamente"
+    }
   },
   "noCreditModal": {
     "title": "Créditos insuficientes",

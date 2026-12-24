@@ -16,7 +16,7 @@ export function useGiftList(admin = false) {
       let q = supabase
         .from("musical_gifts")
         .select(
-          "id,product,music_source,recipient_name,sender_name,status,is_test,created_at,amount_cents,production_order_id,checkout_order_id,available_from",
+          "id,product,music_source,duration_seconds,has_card,recipient_name,sender_name,status,is_test,created_at,amount_cents,production_order_id,checkout_order_id,available_from",
         )
         .order("created_at", { ascending: false });
       if (!admin) q = q.eq("owner_id", user!.id);

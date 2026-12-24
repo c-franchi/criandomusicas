@@ -19,7 +19,9 @@
     "customLyric": "Letra Propia",
     "instrumental": "Instrumental",
     "personalizedMusic": "Música Personalizada",
-    "toDefine": "Por definir"
+    "toDefine": "Por definir",
+    "instrumentalWarningTitle": "Estás pidiendo una canción INSTRUMENTAL",
+    "instrumentalWarningBody": "Esta canción tendrá SOLO instrumentos — sin letra, voz ni canto. Si quieres homenajear a alguien con un mensaje cantado, vuelve y elige \"Canción cantada\"."
   },
   "credits": {
     "title": "Usar Crédito Disponible",

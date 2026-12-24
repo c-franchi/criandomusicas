@@ -18,7 +18,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
-import { getLocalizedPrice } from "@/lib/i18n-format";
+import { formatGiftRecordedAmount } from '@/lib/gift-price-display';
+import { usePaymentAccess } from '@/hooks/usePaymentAccess';
 import { giftUrl, type MusicalGift, type GiftPresentation } from "@/lib/gifts";
 import GiftShell from "./GiftShell";
 import GiftExperience from "./GiftExperience";
@@ -129,9 +130,21 @@ function TrackingContent({ gift: g }: { gift: MusicalGift }) {
       return data;
     },
   });
+  const { pixAvailable } = usePaymentAccess();
+  const recordedPrice = useQuery({
+    queryKey: ['gift-recorded-price', g.checkout_order_id],
+    enabled: !!g.checkout_order_id,
+    queryFn: async () => {
+      if (!g.checkout_order_id) return null;
+      const { data, error } = await supabase.from('orders').select('currency').eq('id', g.checkout_order_id).single();
+      if (error) throw error;
+      return data;
+    },
+  });
+  const currency = g.checkout_order_id ? recordedPrice.data?.currency : 'BRL';
   const pix = useQuery({
     queryKey: ["gift-pix"],
-    enabled: ["AWAITING_PAYMENT", "RECEIPT_SENT"].includes(g.status),
+    enabled: pixAvailable && ["AWAITING_PAYMENT", "RECEIPT_SENT"].includes(g.status),
     queryFn: async () => {
       const { data, error } = await supabase
         .from("pix_config")
@@ -214,12 +227,12 @@ function TrackingContent({ gift: g }: { gift: MusicalGift }) {
         {g.admin_message && (
           <p className="mt-3 whitespace-pre-line text-sm">{g.admin_message}</p>
         )}
-        {g.amount_cents !== null && (
+        {g.amount_cents !== null && currency && (
           <p className="mt-4 font-semibold">
-            {getLocalizedPrice(g.amount_cents, i18n.language, "BRL").formatted}
+            {formatGiftRecordedAmount(g.amount_cents, currency, i18n.language)}
           </p>
         )}
-        {g.voucher_code && <p className="mt-3 text-sm text-muted-foreground">{t("giftFlow.voucherAppliedLine",{code:g.voucher_code,discount:getLocalizedPrice(g.voucher_discount_cents || 0,i18n.language,"BRL").formatted})}</p>}
+        {g.voucher_code && currency && <p className="mt-3 text-sm text-muted-foreground">{t("giftFlow.voucherAppliedLine",{code:g.voucher_code,discount:formatGiftRecordedAmount(g.voucher_discount_cents || 0,currency,i18n.language)})}</p>}
         {g.available_from && (
           <p className="mt-3 text-sm">
             {t("giftFlow.releaseDate")}:{" "}
@@ -234,7 +247,7 @@ function TrackingContent({ gift: g }: { gift: MusicalGift }) {
         {feedbackOrderId && user?.id === g.owner_id && <Button asChild variant="outline"><a href="#avaliacao">{t('giftFlow.simplify.rate')}</a></Button>}
         {g.product === 'physical' && <Button asChild variant="outline"><Link to={`/presentes/${g.id}/imprimir`}>{t('giftFlow.print')}</Link></Button>}
       </nav>}
-      {g.status === "ACTIVE" && <div id="compartilhar-presente" className="mb-7 scroll-mt-6"><GiftShare url={url} recipient={g.recipient_name}/></div>}
+      {g.status === "ACTIVE" && <div id="compartilhar-presente" className="mb-7 scroll-mt-6"><GiftShare url={url} recipient={g.recipient_name} language={(g.details as {language?:string}|null)?.language}/></div>}
       {g.status === "ACTIVE" && user?.id === g.owner_id && <GiftResponses giftId={g.id} />}
       {g.status === "ACTIVE" && user?.id === g.owner_id && feedbackOrderId && <GiftFeedback orderId={feedbackOrderId} userId={user.id} />}
       {isAdmin && !['ACTIVE','DRAFT','CANCELLED'].includes(g.status) && <Button asChild variant="outline" className="mb-6"><Link to={`/admin/presentes?presente=${g.id}`}>{t('giftFlow.manageProduction')}</Link></Button>}
@@ -269,7 +282,7 @@ function TrackingContent({ gift: g }: { gift: MusicalGift }) {
           </Button>
         </div>
       )}
-      {!g.checkout_order_id &&
+      {pixAvailable && !g.checkout_order_id &&
         ["AWAITING_PAYMENT", "RECEIPT_SENT"].includes(g.status) && (
           <section id="pagamento-presente" className="mb-8 rounded-2xl border border-border bg-card p-5">
             <h2 className="mb-4 text-xl font-semibold">

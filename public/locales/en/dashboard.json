@@ -68,7 +68,8 @@
     "quickCreate": "Quick Create",
     "createVocal": "Create Vocal Song",
     "createInstrumental": "Create Instrumental",
-    "createCustomLyric": "I Have the Lyrics"
+    "createCustomLyric": "I Have the Lyrics",
+    "createAudio": "Create by Audio"
   },
   "deleteDialog": {
     "title": "Delete order?",
@@ -383,6 +384,63 @@
     "musicalStyleConfigured": "Musical style configured",
     "musicProductionSoon": "Music production (coming soon)",
     "goToDashboard": "Go to Dashboard",
-    "produceMusicSoon": "Produce Music (Coming Soon)"
+    "produceMusicSoon": "Produce Music (Coming Soon)",
+    "editableNotice": "✏️ Editable lyrics — click the text to change it",
+    "editableNoticeDesc": "Change words, phrases or verses directly. Your edits are saved when you approve.",
+    "editLyricPlaceholder": "Edit the lyrics directly here...",
+    "clickToEditBelow": "Selected — edit below before approving",
+    "finetuneTitle": "Fine-tune the selected lyrics",
+    "finetuneDescription": "Edit the text below directly to make small adjustments before sending to production",
+    "redirectingToDashboard": "Redirecting to the dashboard in 3 seconds..."
+  },
+  "receivedCredits": {
+    "accepted": "Credit received!",
+    "acceptedDesc": "The credit was added to your account.",
+    "errorTitle": "Error accepting",
+    "errorDesc": "Try again or contact support.",
+    "youHave": "You have",
+    "creditPending": "pending credit",
+    "creditsPending": "pending credits",
+    "fromUser": "From: {{name}}",
+    "fromSomeone": "Someone sent you credits",
+    "view": "View",
+    "credit": "credit",
+    "credits": "credits",
+    "from": "From:",
+    "code": "Code:",
+    "accept": "Accept"
+  },
+  "review": {
+    "updated": "Review updated!",
+    "updatedDesc": "Thanks for updating your feedback",
+    "submitted": "Review sent!",
+    "thankYou": "Thank you so much for your feedback! 💜",
+    "error": "Error sending review",
+    "tryAgain": "Please try again later",
+    "thankYouTitle": "Thank you for your review!",
+    "feedbackImportant": "Your feedback means a lot to us",
+    "profilePromptTitle": "Complete your profile!",
+    "profilePromptDesc": "Add a photo and name so your review appears in full on the homepage.",
+    "goToProfile": "Complete Profile",
+    "editTitle": "Edit Review",
+    "title": "Rate your Song",
+    "rateQuestion": "How would you rate your song?",
+    "ratingLabels": {
+      "click": "Click to rate",
+      "1": "Needs improvement",
+      "2": "Fair",
+      "3": "Good",
+      "4": "Very good!",
+      "5": "Amazing! 🎉"
+    },
+    "commentLabel": "Leave a comment (optional)",
+    "commentPlaceholder": "Tell us what you thought of your song...",
+    "characters": "characters",
+    "publicLabel": "Allow my review to be shown publicly",
+    "sampleLabel": "Allow my song to be used as an example on the platform",
+    "sampleDesc": "Your song may be used to inspire other customers",
+    "submitting": "Sending...",
+    "update": "Update Review",
+    "submit": "Send Review"
   }
 }

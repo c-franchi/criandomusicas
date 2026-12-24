@@ -42,8 +42,20 @@ Deno.serve(async (req) => {
     }
     if (session.payment_status !== "paid") { await finish("not_paid"); return json({ received: true, result: "not_paid" }); }
     const lines = await stripe.checkout.sessions.listLineItems(session.id, { limit: 5 });
-    if (lines.data.length !== 1 || !(lines.data[0].price?.id === pay.price_id || (pay.voucher_id && lines.data[0].price?.product === itLiveItemByPlanId(pay.plan_id)?.product_id)) || lines.data[0].quantity !== 1 || !livePaidSessionValid(session as any, pay.amount_cents)) throw Error("amount_mismatch");
+    const linePrice = lines.data[0]?.price;
+    const expectedProduct = itLiveItemByPlanId(pay.plan_id)?.product_id;
+    if (lines.data.length !== 1 || !(linePrice?.id === pay.price_id || linePrice?.product === expectedProduct) || lines.data[0].quantity !== 1 || !livePaidSessionValid(session as any, pay.amount_cents)) throw Error("amount_mismatch");
     if (pay.status === "paid") { await finish("already_paid"); return json({ received: true, result: "already_paid" }); }
+
+    const { data: currentOrder } = await admin.from("orders").select("*").eq("id", pay.order_id).eq("user_id", pay.user_id).maybeSingle();
+    if (!currentOrder) throw Error("order_not_found");
+    const { data: gift, error: giftError } = await admin.from("musical_gifts").select("id,owner_id,music_source,amount_cents,payment_confirmed_at,stripe_session_id,is_test").eq("checkout_order_id", pay.order_id).maybeSingle();
+    if (giftError) throw giftError;
+    if (gift) {
+      if (gift.is_test || gift.owner_id !== pay.user_id || gift.amount_cents !== currentOrder.amount) throw Error("gift_mismatch");
+      const { error: giftErr } = await admin.rpc("confirm_gift_stripe", { p_order_id: pay.order_id, p_session: session.id, p_amount: currentOrder.amount });
+      if (giftErr) throw giftErr;
+    }
 
     const { error: payErr } = await admin.from("it_live_payments").update({ status: "paid", paid_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq("id", pay.id).neq("status", "paid");
     if (payErr) throw payErr;
@@ -51,13 +63,14 @@ Deno.serve(async (req) => {
       .eq("id", pay.order_id).eq("user_id", pay.user_id).neq("payment_status", "PAID").select("*");
     if (orderErr) throw orderErr;
     const o = updated?.[0];
-    if (o && pay.voucher_id) await recordVoucher(admin, pay);
+    if (pay.voucher_id) await recordVoucher(admin, pay);
     // A paid 3-song package gives the remaining songs as credits; this order uses the first one.
     if (o && pay.plan_id === IT_LIVE_PACKAGE_3.plan_id) {
       const { error: credErr } = await admin.from("user_credits").insert({ user_id: pay.user_id, plan_id: o.plan_id || "package", total_credits: IT_LIVE_PACKAGE_3.credits, used_credits: 1, stripe_session_id: session.id, is_active: true });
       if (credErr) console.error("[IT-LIVE-WEBHOOK] credits failed", credErr.message);
     }
-    if (o) await startProduction(admin, o, pay.user_id, session);
+    const productionOrder = o ?? (gift ? currentOrder : null);
+    if (productionOrder) await startProduction(admin, productionOrder, pay.user_id, session, gift);
     await finish("paid");
     return json({ received: true, result: "paid" });
   } catch (e) {
@@ -67,7 +80,7 @@ Deno.serve(async (req) => {
   }
 });
 
-async function startProduction(admin: any, o: any, userId: string, session: Stripe.Checkout.Session) {
+async function startProduction(admin: any, o: any, userId: string, session: Stripe.Checkout.Session, gift?: any) {
   const language = resolveGenerationLanguage(o.language, "it");
   const copy = generationNotificationCopy(language);
   const briefing = {
@@ -79,8 +92,10 @@ async function startProduction(admin: any, o: any, userId: string, session: Stri
     soloMoment: o.solo_moment || null, instrumentationNotes: o.instrumentation_notes || "",
   };
   try {
-    if (o.is_instrumental) await admin.functions.invoke("generate-style-prompt", { body: { orderId: o.id, isInstrumental: true, briefing, language } });
-    else if (!o.has_custom_lyric) await admin.functions.invoke("generate-lyrics", { body: { orderId: o.id, story: o.story, briefing, language } });
+    if (gift?.music_source !== 'existing') {
+      if (o.is_instrumental) await admin.functions.invoke("generate-style-prompt", { body: { orderId: o.id, isInstrumental: true, briefing, language } });
+      else if (!o.has_custom_lyric) await admin.functions.invoke("generate-lyrics", { body: { orderId: o.id, story: o.story, briefing, language } });
+    }
   } catch (e) { console.error("[IT-LIVE-WEBHOOK] generation start failed", String(e)); }
   try {
     await admin.functions.invoke("send-push-notification", { body: { user_id: userId, order_id: o.id, title: copy.paymentTitle, body: copy.paymentBody, url: `/pedido/${o.id}` } });
@@ -97,6 +112,6 @@ async function recordVoucher(admin: any, pay: any) {
     if (error) throw error;
     const { data: v } = await admin.from("vouchers").select("current_uses").eq("id", pay.voucher_id).maybeSingle();
     await admin.from("vouchers").update({ current_uses: (v?.current_uses ?? 0) + 1 }).eq("id", pay.voucher_id);
-    await admin.from("orders").update({ voucher_code: pay.voucher_code }).eq("id", pay.order_id);
+    if (!pay.plan_id.startsWith("gift_")) await admin.from("orders").update({ voucher_code: pay.voucher_code }).eq("id", pay.order_id);
   } catch (e) { console.error("[IT-LIVE-WEBHOOK] voucher record failed", e instanceof Error ? e.message : "unknown"); }
 }

@@ -924,5 +924,35 @@
       "failed": "Error de envío",
       "test_skipped": "Prueba: correo no enviado"
     }
+  },
+  "contact": {
+    "successTitle": "¡Mensaje enviado!",
+    "successDescription": "Responderemos pronto al email indicado.",
+    "errorTitle": "Error al enviar",
+    "errorDescription": "Inténtalo de nuevo o escríbenos por WhatsApp.",
+    "title": "Contáctanos",
+    "subtitle": "Envía tu duda o mensaje y te responderemos por email.",
+    "name": "Nombre",
+    "namePlaceholder": "Tu nombre completo",
+    "email": "Email",
+    "emailPlaceholder": "tu@email.com",
+    "subject": "Asunto",
+    "subjectPlaceholder": "¿Sobre qué quieres hablar?",
+    "message": "Mensaje",
+    "messagePlaceholder": "Escribe tu duda o mensaje aquí...",
+    "sending": "Enviando...",
+    "send": "Enviar mensaje"
+  },
+  "conversion": {
+    "chooseOffer": "Elige tu regalo. Consulta el precio antes de crear una cuenta.",
+    "recommended": "Sugerencia de regalo",
+    "choose": "Elegir y personalizar",
+    "preview": "Ver ejemplo de tarjeta",
+    "fullDescription": "Cuenta tu historia, elige el estilo y aprueba la letra antes de producir el audio.",
+    "unavailable": "No podemos confirmar una oferta disponible ahora. Inténtalo más tarde.",
+    "process": "Envía tu historia, elige la letra y sigue la producción. El audio y la tarjeta se entregan tras la revisión.",
+    "notAvailable": "No disponible por ahora",
+    "from": "Desde {{price}}",
+    "moreOptions": "Ver opciones disponibles"
   }
 }

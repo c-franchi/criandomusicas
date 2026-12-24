@@ -1,4 +1,5 @@
 import { euroAmountForPlan } from "@/lib/order-price-display";
+import { giftEuroAmount } from "@/lib/gift-price-display";
 import type { MusicalGift } from "@/lib/gifts";
 import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -11,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tag, CreditCard, CheckCircle, Music, ArrowLeft, Sparkles, Gift, QrCode, Copy, Clock, Upload, ImageIcon, Loader2, Zap } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { usePaymentAccess } from '@/hooks/usePaymentAccess';
+import GiftBriefingSummary from '@/components/gifts/flow/GiftBriefingSummary';
 import { useVIPAccess, bypassPaymentForVIP } from '@/hooks/useVIPAccess';
 import { useCredits, getPlanLabel } from '@/hooks/useCredits';
 import { supabase } from '@/integrations/supabase/client';
@@ -74,7 +76,7 @@ export default function Checkout() {
   const { user, loading: authLoading } = useAuth();
   const { country: accessCountry, loading: accessLoading, pixAvailable, brazilCardAvailable, unavailableReason } = usePaymentAccess();
   const [euroReady, setEuroReady] = useState(false);
-  const euroMode = !brazilCardAvailable && euroReady && !giftOrder;
+  const euroMode = !accessLoading && !!accessCountry && !brazilCardAvailable;
   const [processingEuro, setProcessingEuro] = useState(false);
   useEffect(() => {
     if (accessLoading || !accessCountry || brazilCardAvailable || !user) return;
@@ -83,10 +85,12 @@ export default function Checkout() {
   }, [accessLoading, accessCountry, brazilCardAvailable, user]);
   // Euro vouchers are quoted and re-checked by the Italian checkout itself; BRL voucher flows are never used abroad.
   const [euroVoucher, setEuroVoucher] = useState<{ code: string; discount: number; final: number } | null>(null);
-  const euroBaseFor = (o: unknown) => euroAmountForPlan((o as { plan_id?: string | null } | null)?.plan_id);
+  const euroBaseFor = (o: unknown, gift?: MusicalGift | null) => gift
+    ? giftEuroAmount(gift) ?? 0
+    : euroAmountForPlan((o as { plan_id?: string | null } | null)?.plan_id);
   const formatEuro = (cents: number) => new Intl.NumberFormat(i18n.resolvedLanguage || 'it', { style: 'currency', currency: 'EUR' }).format(cents / 100);
   const handleEuroCardPayment = async () => {
-    if (!order || giftOrder) return;
+    if (!order) return;
     setProcessingEuro(true);
     try {
       const { data, error } = await supabase.functions.invoke('create-it-live-checkout', { body: { orderId: order.id, ...(euroVoucher ? { voucherCode: euroVoucher.code, language: i18n.resolvedLanguage } : {}) } });
@@ -438,7 +442,11 @@ export default function Checkout() {
     setVoucherResult(null);
 
     try {
-      if (euroMode && order) {
+      if (!brazilCardAvailable && order) {
+        if (!euroMode || !euroReady) {
+          toast.error(t(unavailableReason));
+          return;
+        }
         const { data, error } = await supabase.functions.invoke('create-it-live-checkout', { body: { action: 'quote', orderId: order.id, voucherCode, language: i18n.resolvedLanguage } });
         if (error) throw error;
         setVoucherResult(data);
@@ -469,7 +477,11 @@ export default function Checkout() {
 
   const applyVoucher = async () => {
     if (!voucherResult?.valid || !order) return;
-    if (euroMode) {
+    if (!brazilCardAvailable) {
+      if (!euroMode || !euroReady) {
+        toast.error(t(unavailableReason));
+        return;
+      }
       setEuroVoucher({ code: voucherCode.trim().toUpperCase(), discount: voucherResult.discount_amount, final: voucherResult.final_price });
       setVoucherResult(null);
       toast.success(t('voucher.applied'));
@@ -833,7 +845,7 @@ export default function Checkout() {
   };
 
   const formatPrice = (cents: number) => {
-    return formatCurrency(cents, i18n.language);
+    return formatCurrency(cents, 'pt-BR');
   };
 
   // Handle using credits to pay
@@ -1089,6 +1101,7 @@ export default function Checkout() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
+            {giftOrder ? <GiftBriefingSummary gift={giftOrder} /> : <>
             <div className="grid grid-cols-2 gap-4 text-sm">
               <div>
                 <p className="text-muted-foreground">{t('summary.type')}</p>
@@ -1114,6 +1127,7 @@ export default function Checkout() {
                 <p className="text-sm line-clamp-3">{order.story}</p>
               </div>
             )}
+            </>}
             {order.is_instrumental && !order.has_custom_lyric && (
               <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 flex gap-2 text-sm text-amber-700 dark:text-amber-300">
                 <span className="text-base leading-none">⚠️</span>
@@ -1284,7 +1298,7 @@ export default function Checkout() {
                           <div className="text-sm space-y-1">
                             <p>
                               <span className="text-muted-foreground">{t('voucher.discount')}:</span>{' '}
-                              {voucherResult.voucher?.discount_type === 'percent' 
+                              {voucherResult.voucher?.discount_type === 'percent' && !euroMode
                                 ? `${voucherResult.voucher?.discount_value}%`
                                 : (euroMode ? formatEuro : formatPrice)(voucherResult.discount_amount)}
                             </p>
@@ -1330,12 +1344,12 @@ export default function Checkout() {
                 </span>
                 <div className="text-right">
                   {euroMode ? (<>
-                    {euroVoucher && <p className="text-sm text-muted-foreground line-through">{formatEuro(euroBaseFor(order))}</p>}
-                    <p className="text-2xl font-bold text-primary">{formatEuro(euroVoucher?.final ?? euroBaseFor(order))}</p>
+                    {euroVoucher && <p className="text-sm text-muted-foreground line-through">{formatEuro(euroBaseFor(order, giftOrder))}</p>}
+                    <p className="text-2xl font-bold text-primary">{formatEuro(euroVoucher?.final ?? euroBaseFor(order, giftOrder))}</p>
                   </>) : (<>
                   {hasDiscount && (
                     <p className="text-sm text-muted-foreground line-through">
-                      {formatPrice(1990)}
+                      {formatPrice(originalPrice)}
                     </p>
                   )}
                   <p className="text-2xl font-bold text-primary">
@@ -1346,11 +1360,11 @@ export default function Checkout() {
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              {!brazilCardAvailable && euroReady && !giftOrder ? (
+              {!brazilCardAvailable && euroReady ? (
                 <Button onClick={handleEuroCardPayment} disabled={processingEuro} className="w-full h-14 justify-start gap-4" variant="hero">
                   {processingEuro ? <Loader2 className="h-5 w-5 animate-spin" /> : <CreditCard className="h-5 w-5" />}
                   <div className="flex-1 text-left">
-                    <p className="font-medium">{t('payment.euroCard.title', { price: new Intl.NumberFormat(i18n.resolvedLanguage || 'it', { style: 'currency', currency: 'EUR' }).format((euroVoucher?.final ?? euroBaseFor(order)) / 100) })}</p>
+                    <p className="font-medium">{t('payment.euroCard.title', { price: new Intl.NumberFormat(i18n.resolvedLanguage || 'it', { style: 'currency', currency: 'EUR' }).format((euroVoucher?.final ?? euroBaseFor(order, giftOrder)) / 100) })}</p>
                     <p className="text-xs opacity-80">{t('payment.euroCard.description')}</p>
                   </div>
                 </Button>
