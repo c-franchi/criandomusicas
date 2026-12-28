@@ -17,6 +17,9 @@ describe('campaign compatibility', () => {
   test('selected recurring plan survives sign-in', () => {
     expect(safeAuthDestination('/creator-checkout/creator_pro')).toBe('/creator-checkout/creator_pro');
   });
+  test('lyrics approval keeps exact order after sign-in', () => {
+    expect(safeAuthDestination('/criar-musica?orderId=11111111-1111-1111-1111-111111111111')).toBe('/criar-musica?orderId=11111111-1111-1111-1111-111111111111');
+  });
   test('external and auth-loop redirects are rejected', () => {
     expect(safeAuthDestination('//example.com')).toBe('/');
     expect(safeAuthDestination('/\\example.com')).toBe('/');

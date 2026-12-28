@@ -1,3 +1,4 @@
+import { notifyLyricsReady } from "../_shared/lyricsReadyEmail.ts";
 import { inspectShortLyric, shortLyricLimits } from "../_shared/shortLyrics.ts";
 import { regionalStyleInstruction } from "../_shared/regionalStyles.ts";
 import { lyricVoiceRules } from "../_shared/lyricVoice.ts";
@@ -1341,6 +1342,7 @@ ${story}`;
     }
     // ============ DB OPERATIONS (skip in standalone mode) ============
     let insertedLyrics: { id: string }[] | null = null;
+    let lyricsEmail: Awaited<ReturnType<typeof notifyLyricsReady>> | {state:"failed"} | null = null;
     
     if (!isStandaloneMode && lyricsToInsert.length > 0) {
       const { data: dbLyrics, error: insertError } = await supabase
@@ -1348,8 +1350,8 @@ ${story}`;
         .insert(lyricsToInsert)
         .select();
 
-      if (insertError) {
-        console.error("Error inserting lyrics:", insertError);
+      if (insertError || !dbLyrics || dbLyrics.length !== lyricsToInsert.length) {
+        throw Error("lyrics_persist_failed");
       }
       insertedLyrics = dbLyrics;
 
@@ -1383,14 +1385,12 @@ ${story}`;
         updateData.pronunciations = pronunciations;
       }
 
-      const { error: updateError } = await supabase
+      const { error: updateError, data: updatedOrder } = await supabase
         .from('orders')
         .update(updateData)
-        .eq('id', orderId);
+        .eq('id', orderId).select('id').maybeSingle();
 
-      if (updateError) {
-        console.error("Error updating order status:", updateError);
-      }
+      if (updateError || !updatedOrder) throw Error('lyrics_order_status_persist_failed');
     } else {
       console.log("Standalone mode: skipping DB operations (no orderId)");
     }
@@ -1422,12 +1422,22 @@ ${story}`;
       }
     }
 
+    // Notify by email independently of push subscriptions. Do not re-run generation on a mail failure.
+    if (orderId && insertedLyrics?.length && !isStandaloneMode && !isModification && !autoApprove) {
+      try {
+        lyricsEmail = await notifyLyricsReady(supabase, orderId, Deno.env.get("RESEND_API_KEY"));
+      } catch {
+        lyricsEmail = {state:"failed"};
+        console.error("lyrics_ready_email_dispatch_failed");
+      }
+    }
+
     if (!isStandaloneMode && !isModification && orderInfo?.user_id && !autoApprove) {
       try {
         console.log("Sending push notification for lyrics ready...");
         const notification = generationNotificationCopy(language);
         
-        await fetch(`${supabaseUrl}/functions/v1/send-push-notification`, {
+        const pushResponse = await fetch(`${supabaseUrl}/functions/v1/send-push-notification`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -1441,7 +1451,9 @@ ${story}`;
             url: `/criar-musica?orderId=${orderId}`
           })
         });
-        console.log("Push notification sent successfully");
+        const pushResult = await pushResponse.json().catch(() => null);
+        if (!pushResponse.ok) throw Error("push_dispatch_failed");
+        console.log("Lyrics push subscriptions notified:", Number(pushResult?.sent || 0));
       } catch (pushError) {
         console.error("Push notification error:", pushError);
       }
@@ -1456,6 +1468,7 @@ ${story}`;
         ok: true,
         message: isModification ? "Letra modificada gerada com sucesso" : "Letras geradas com sucesso",
         lyrics: lyricsResponse,
+        lyricsEmail,
         criticalTerms: missingPronunciations,
         usedModel: "openai/gpt-5.2"
       }),

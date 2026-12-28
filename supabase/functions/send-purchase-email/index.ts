@@ -14,6 +14,8 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+const jsonSkipped = () => new Response(JSON.stringify({success:true,skipped:'test_or_preview'}),{headers:{...corsHeaders,'Content-Type':'application/json'}});
+
 const logStep = (step: string, details?: Record<string, unknown>) => {
   const detailsStr = details ? ` - ${JSON.stringify(details)}` : '';
   console.log(`[SEND-PURCHASE-EMAIL] ${step}${detailsStr}`);
@@ -43,7 +45,7 @@ const formatCurrency = (amount: number, currency: string, language: unknown): st
   }).format(value);
 };
 
-const generatePurchaseEmailHtml = (data: PurchaseEmailRequest, language: unknown): string => {
+const generatePurchaseEmailHtml = (data: PurchaseEmailRequest, language: unknown, action?: {url:string;label:string;body:string}): string => {
   const copy = purchaseEmailCopy(language);
   const formattedAmount = formatCurrency(data.amount, data.currency, language);
   const currentDate = new Date().toLocaleDateString(resolveGenerationLanguage(language), {
@@ -265,15 +267,15 @@ const generatePurchaseEmailHtml = (data: PurchaseEmailRequest, language: unknown
                   ${copy.nextTitle}
                 </h3>
                 <ul style="margin: 0; padding-left: 20px; color: #3730a3; font-size: 14px; line-height: 1.8;">
-                  ${(data.purchaseType === 'subscription' ? copy.nextSubscription : data.purchaseType === 'package' ? copy.nextPackage : copy.nextSingle).map(item => `<li>${item.replace('{credits}', String(data.credits || ''))}</li>`).join('')}
+                  ${action ? `<li>${escapeHtml(action.body)}</li>` : (data.purchaseType === 'subscription' ? copy.nextSubscription : data.purchaseType === 'package' ? copy.nextPackage : copy.nextSingle).map(item => `<li>${item.replace('{credits}', String(data.credits || ''))}</li>`).join('')}
                 </ul>
               </div>
 
               <!-- CTA Button -->
               <div style="text-align: center; margin: 30px 0;">
-                <a href="https://criandomusicas.lovable.app/dashboard" 
+                <a href="${escapeHtml(action?.url || 'https://criandomusicas.com.br/auth?redirect=%2Fdashboard')}"
                    style="display: inline-block; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: #ffffff; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: 600; font-size: 16px;">
-                  ${copy.dashboard}
+                  ${action ? escapeHtml(action.label) : copy.dashboard}
                 </a>
               </div>
 
@@ -327,15 +329,38 @@ serve(async (req) => {
       data.email = auth.user?.email;
     }
     
+    const pixOrder = data.paymentMethod === 'pix';
+    if (pixOrder && (typeof data.orderId !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(data.orderId))) return authError(corsHeaders, 403);
     let language=resolveGenerationLanguage(data.language);
+    let action: {url:string;label:string;body:string}|undefined;
     if(data.orderId) {
       const sandboxClient=createClient(Deno.env.get('SUPABASE_URL')??'',Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')??'');
       if(await isItalySandboxOrder(sandboxClient,data.orderId)) return new Response(JSON.stringify({success:true,skipped:'italy_sandbox'}),{headers:{...corsHeaders,'Content-Type':'application/json'}});
-      const {data:order,error:orderError}=await sandboxClient.from('orders').select('language').eq('id',data.orderId).maybeSingle();
+      const {data:order,error:orderError}=await sandboxClient.from('orders').select('language,user_id,payment_status,status,is_instrumental,has_custom_lyric,approved_lyric_id,is_preview').eq('id',data.orderId).maybeSingle();
       if(orderError) throw orderError;
-      const {data:gift,error:giftError}=await sandboxClient.from('musical_gifts').select('details').eq('checkout_order_id',data.orderId).maybeSingle();
+      const {data:gift,error:giftError}=await sandboxClient.from('musical_gifts').select('details,music_source,is_test,owner_id').or('checkout_order_id.eq.'+data.orderId+',production_order_id.eq.'+data.orderId).maybeSingle();
       if(giftError) throw giftError;
       language=resolveGenerationLanguage(gift?.details?.language,order?.language,data.language);
+      if (pixOrder) {
+        if (!order || order.payment_status !== 'PAID' || order.user_id !== data.userId || (gift && gift.owner_id !== order.user_id)) return authError(corsHeaders,403);
+        if (order.is_preview || gift?.is_test) return jsonSkipped();
+        // Always use the order owner's email from Auth, never the caller's address.
+        data.userId = order.user_id;
+        data.email = undefined;
+        data.userName = undefined;
+        const pending = gift?.music_source !== 'existing' && order.status === 'LYRICS_PENDING' && !order.is_instrumental;
+        const review = gift?.music_source !== 'existing' && !order.approved_lyric_id && !order.is_instrumental && (order.has_custom_lyric || order.status === 'LYRICS_GENERATED');
+        const labels = {
+          'pt-BR': ['Acompanhar pedido','Seu PIX foi aprovado. Estamos preparando a letra; você receberá um novo e-mail quando ela estiver pronta para aprovação.','Revisar e aprovar a letra','Seu PIX foi aprovado. Acesse o pedido e confirme a letra para iniciarmos a produção.'],
+          en: ['Track order','Your payment is confirmed. We are preparing your lyrics; you will receive another email when they are ready for approval.','Review and approve the lyrics','Your payment is confirmed. Open the order and approve the lyrics to start production.'],
+          es: ['Ver pedido','Tu pago está confirmado. Estamos preparando la letra; recibirás otro correo cuando esté lista para aprobación.','Revisar y aprobar la letra','Tu pago está confirmado. Abre el pedido y aprueba la letra para iniciar la producción.'],
+          it: ['Segui ordine','Il pagamento è confermato. Stiamo preparando il testo; riceverai un’altra email quando sarà pronto per l’approvazione.','Rivedi e approva il testo','Il pagamento è confermato. Apri l’ordine e approva il testo per iniziare la produzione.'],
+        } as const;
+        const copy=labels[language];
+        if (review) action={url:'https://criandomusicas.com.br/auth?redirect='+encodeURIComponent('/criar-musica?orderId='+data.orderId),label:copy[2],body:copy[3]};
+        else if (pending) action={url:'https://criandomusicas.com.br/auth?redirect=%2Fdashboard',label:copy[0],body:copy[1]};
+      }
+
     }
     const copy=purchaseEmailCopy(language);
     // If userId provided but no email/userName, fetch from auth
@@ -382,7 +407,7 @@ serve(async (req) => {
       paymentMethod: data.paymentMethod 
     });
 
-    const html = generatePurchaseEmailHtml({ ...data, email, userName }, language);
+    const html = generatePurchaseEmailHtml({ ...data, email, userName }, language, action);
 
     const emailResponse = await resend.emails.send({
       from: "Criando Músicas <noreply@criandomusicas.com.br>",

@@ -100,6 +100,7 @@ interface AdminOrder {
   pix_rejection_reason?: string | null;
   amount?: number;
   sandbox_market?: string | null;
+  is_preview?: boolean | null;
   language?: string | null;
   currency?: string;
   purpose?: string;
@@ -138,6 +139,10 @@ const AdminDashboard = () => {
   
   // PIX confirmation loading
   const [confirmingPix, setConfirmingPix] = useState<string | null>(null);
+  const [lyricsNoticeBusy, setLyricsNoticeBusy] = useState<string | null>(null);
+  const [lyricsNoticeStatus, setLyricsNoticeStatus] = useState<Record<string,string>>({});
+  const lyricsNoticeLock = useRef(false);
+
   
   // PIX rejection
   const [rejectingPix, setRejectingPix] = useState<string | null>(null);
@@ -280,6 +285,10 @@ const AdminDashboard = () => {
         .single();
 
       if (fetchError) throw fetchError;
+      if (orderData.user_id !== userId || orderData.payment_status !== 'AWAITING_PIX') {
+        toast({title: 'PIX não está aguardando aprovação', description: 'Confira o estado do pedido. Nenhum pagamento foi alterado.'});
+        return;
+      }
 
       const existingSongCard = orders.find(o=>o.id===orderId)?.gift?.music_source === 'existing';
       const isInstrumental = orderData.is_instrumental === true;
@@ -313,6 +322,29 @@ const AdminDashboard = () => {
       const creditsToAdd = PLAN_CREDITS[planId] || 1;
       console.log('PIX Payment - Plan detection:', { savedPlanId: orderData.plan_id, resolvedPlanId: planId, creditsToAdd });
       
+      // 4. Update payment status to PAID
+      // For instrumental OR custom lyric: skip to LYRICS_APPROVED (no AI lyrics needed)
+      // For vocal: go to LYRICS_PENDING (start lyrics generation)
+      const newStatus = existingSongCard ? 'COMPLETED' : (isInstrumental || hasCustomLyric) ? 'LYRICS_APPROVED' : 'LYRICS_PENDING';
+
+      const { error, data: claimedOrder } = await supabase
+        .from('orders')
+        .update({
+          payment_status: 'PAID',
+          status: newStatus
+        })
+        .eq('id', orderId)
+        .eq('user_id', userId)
+        .eq('payment_status', 'AWAITING_PIX')
+        .select('id').maybeSingle();
+
+      if (error) throw error;
+      if (!claimedOrder) {
+        toast({title:'PIX já processado',description:'Outro processamento alterou o pedido. Não serão geradas letras ou créditos novamente.'});
+        await fetchOrders();
+        return;
+      }
+
       // 3. Create credits for multi-song packages
       if (creditsToAdd > 1) {
         const { error: creditsError } = await supabase
@@ -332,21 +364,6 @@ const AdminDashboard = () => {
           console.log('Credits created for PIX payment:', { planId, credits: creditsToAdd });
         }
       }
-
-      // 4. Update payment status to PAID
-      // For instrumental OR custom lyric: skip to LYRICS_APPROVED (no AI lyrics needed)
-      // For vocal: go to LYRICS_PENDING (start lyrics generation)
-      const newStatus = existingSongCard ? 'COMPLETED' : (isInstrumental || hasCustomLyric) ? 'LYRICS_APPROVED' : 'LYRICS_PENDING';
-      
-      const { error } = await supabase
-        .from('orders')
-        .update({ 
-          payment_status: 'PAID', 
-          status: newStatus
-        })
-        .eq('id', orderId);
-
-      if (error) throw error;
 
       // 3. Build briefing from order data
       const briefing = {
@@ -368,13 +385,42 @@ const AdminDashboard = () => {
         instrumentationNotes: orderData.instrumentation_notes || ''
       };
 
+      // Send the payment receipt independently of lyric generation.
+      let purchaseEmailAccepted = false;
+      try {
+        const { data: receipt, error: receiptError } = await supabase.functions.invoke('send-purchase-email', {
+          body: {
+            email: '', // Will be fetched by edge function using admin API
+            userName: '', // Will be fetched by edge function
+            userId: userId,
+            purchaseType: creditsToAdd > 1 ? 'package' : 'single',
+            planName: planId.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
+            amount: orderData.amount || 0,
+            currency: orderData.currency || 'BRL',
+            orderId: orderId,
+            credits: creditsToAdd,
+            isInstrumental: isInstrumental,
+            paymentMethod: 'pix',
+            language: orderData.language
+          }
+        });
+        if (receiptError || !receipt?.success || (!receipt?.emailId && !receipt?.skipped)) throw Error('receipt_not_accepted');
+        purchaseEmailAccepted = !!receipt.emailId;
+        console.log('PIX confirmation email provider accepted:', purchaseEmailAccepted);
+      } catch (emailError) {
+        console.error('PIX confirmation email error:', emailError);
+        // Don't fail the payment confirmation if email fails
+      }
+
+      let generationFailed = false;
+      let lyricsEmailState: string | null = null;
       // 4. Trigger automatic generation based on type
       try {
         if (existingSongCard) {
           // The existing song was already produced and approved. Only the card is new.
         } else if (isInstrumental) {
           // For instrumental, skip lyrics and generate style prompt directly
-          await supabase.functions.invoke('generate-style-prompt', {
+          const { data: generatedPrompt, error: promptError } = await supabase.functions.invoke('generate-style-prompt', {
             body: {
               orderId,
               isInstrumental: true,
@@ -382,6 +428,7 @@ const AdminDashboard = () => {
               briefing
             }
           });
+          if (promptError || generatedPrompt?.ok === false) throw promptError || Error('style_generation_failed');
         } else if (hasCustomLyric) {
           // For custom lyrics (Letra Própria), DO NOT generate lyrics - user already has their own
           // Just wait for user to approve their lyrics at /criar-musica
@@ -393,7 +440,7 @@ const AdminDashboard = () => {
           });
         } else {
           // For regular vocal music, generate lyrics with AI
-          await supabase.functions.invoke('generate-lyrics', {
+          const { data: generated, error: lyricsError } = await supabase.functions.invoke('generate-lyrics', {
             body: {
               orderId,
               story: orderData.story,
@@ -401,8 +448,11 @@ const AdminDashboard = () => {
               briefing
             }
           });
+          if (lyricsError || !generated?.ok) throw lyricsError || Error('lyrics_generation_failed');
+          lyricsEmailState = generated.lyricsEmail?.state ?? null;
         }
       } catch (genError: unknown) {
+        generationFailed = true;
         console.error('Generation error:', genError);
         
         // Check if it's a pronunciation error
@@ -435,40 +485,19 @@ const AdminDashboard = () => {
       // 5. Send push notification to user
       const paymentNotification = generationNotificationCopy(orderData.language);
       try {
-        await supabase.functions.invoke('send-push-notification', {
+        const {data: push, error: pushError} = await supabase.functions.invoke('send-push-notification', {
           body: {
             user_id: userId,
             order_id: orderId,
             title: paymentNotification.paymentTitle,
             body: paymentNotification.paymentBody,
-            url: `/criar-musica?orderId=${orderId}`
+            url: '/dashboard'
           }
         });
+        if (pushError) throw pushError;
+        console.log('PIX push subscriptions notified:', Number(push?.sent || 0));
       } catch (pushError) {
         console.error('Push notification error:', pushError);
-      }
-
-      // 6. Send PIX confirmation email
-      try {
-        await supabase.functions.invoke('send-purchase-email', {
-          body: {
-            email: '', // Will be fetched by edge function using admin API
-            userName: '', // Will be fetched by edge function
-            userId: userId,
-            purchaseType: creditsToAdd > 1 ? 'package' : 'single',
-            planName: planId.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-            amount: orderData.amount || 0,
-            currency: orderData.currency || 'BRL',
-            orderId: orderId,
-            credits: creditsToAdd,
-            isInstrumental: isInstrumental,
-            paymentMethod: 'pix'
-          }
-        });
-        console.log('PIX confirmation email sent');
-      } catch (emailError) {
-        console.error('PIX confirmation email error:', emailError);
-        // Don't fail the payment confirmation if email fails
       }
 
       // 7. Fire Meta Conversions API Purchase (server-side) for PIX approval
@@ -498,16 +527,19 @@ const AdminDashboard = () => {
       }
 
 
-      toast({
-        title: '✅ Pagamento confirmado!',
-        description: isInstrumental 
-          ? 'Prompt de estilo gerado. O cliente foi notificado.'
-          : 'Letras em geração automática. O cliente foi notificado.',
-      });
-
-      setOrders(prev => prev.map(o => 
-        o.id === orderId ? { ...o, payment_status: 'PAID', status: newStatus } : o
-      ));
+      const notices = [purchaseEmailAccepted
+        ? 'E-mail do PIX aceito pelo provedor (entrega a confirmar).'
+        : 'E-mail do PIX não confirmado; confira o envio.'];
+      if (generationFailed) notices.push('Geração não confirmada. Confira as letras existentes antes de repetir.');
+      else if (hasCustomLyric) notices.push('Aguardando revisão da letra do cliente.');
+      else if (!existingSongCard && !isInstrumental) {
+        notices.push(lyricsEmailState === 'accepted'
+          ? 'E-mail de aprovação aceito pelo provedor.'
+          : lyricsEmailState === 'skipped' ? 'Aviso de letras dispensado para este tipo de pedido.'
+          : 'E-mail de aprovação ainda não confirmado.');
+      }
+      toast({title: '✅ Pagamento confirmado!', description: notices.join(' '), duration: 10000});
+      await fetchOrders();
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       toast({
@@ -518,6 +550,44 @@ const AdminDashboard = () => {
     } finally {
       setConfirmingPix(null);
     }
+  };
+
+  const manageLyricsNotice = async (orderId: string, action: 'send' | 'status') => {
+    if (lyricsNoticeLock.current) return;
+    lyricsNoticeLock.current = true;
+    setLyricsNoticeBusy(orderId);
+    try {
+      const {data,error}=await supabase.functions.invoke('notify-lyrics-ready',{body:{orderId,action}});
+      if (error || !data?.state) throw Error('Não foi possível confirmar o aviso. Confira o provedor antes de repetir.');
+      const labels: Record<string,string> = {
+        not_requested:'Nenhum aviso de aprovação registrado.', pending:'Aviso pendente.', sending:'Envio em andamento ou sem resposta; verificar provedor.',
+        accepted:'E-mail aceito pelo provedor; entrega ainda não confirmada.', failed:'Falha no envio. Conferir configuração.',
+        uncertain:'Envio incerto. Não será repetido automaticamente.', skipped:'Pedido não elegível ao aviso.' ,
+        delivered:'E-mail entregue ao servidor do destinatário.', bounced:'E-mail devolvido; verificar o endereço.',
+        delivery_delayed:'Entrega adiada pelo provedor.', suppressed:'E-mail suprimido pelo provedor.',
+        complained:'Destinatário sinalizou spam; não reenviar.', opened:'Provedor registrou abertura (não comprova leitura).',
+        clicked:'Provedor registrou clique (não comprova aprovação).', sent:'E-mail em envio.', unavailable:'Provedor aceitou o envio; consulta de entrega indisponível. Não reenviar; confira no painel Resend.',
+      };
+      const message=labels[data.providerStatus]||labels[data.state]||'Status de entrega não confirmado.';
+      setLyricsNoticeStatus(old=>({...old,[orderId]:message}));
+      toast({title:'Aviso de aprovação',description:message,duration:8000});
+    } catch {
+      toast({title:'Aviso não confirmado',description:'Não repita o pagamento ou a geração. Confira o provedor.',variant:'destructive'});
+    } finally {
+      lyricsNoticeLock.current=false;
+      setLyricsNoticeBusy(null);
+    }
+  };
+
+  const getLyricsWhatsAppLink = (order: AdminOrder) => {
+    if (!order.user_whatsapp || order.currency !== 'BRL' || order.is_preview || order.gift?.is_test) return null;
+    const raw=order.user_whatsapp.trim();
+    const digits=raw.replace(/\D/g,'');
+    const phone=digits.length===10||digits.length===11?'55'+digits:digits;
+    if (!/^55[1-9][0-9]{9,10}$/.test(phone)) return null;
+    const url='https://criandomusicas.com.br/auth?redirect='+encodeURIComponent('/criar-musica?orderId='+order.id);
+    const message='Olá! Seu pagamento foi confirmado e as letras da música estão prontas. Entre com a conta da compra, escolha e aprove a sua favorita para continuarmos a produção: '+url;
+    return 'https://wa.me/'+phone+'?text='+encodeURIComponent(message);
   };
 
   // Reject PIX payment
@@ -1712,6 +1782,24 @@ const AdminDashboard = () => {
                             </>
                           )}
                         </Button>
+                      )}
+                      {order.payment_status === 'PAID' && order.status === 'LYRICS_GENERATED' && !order.approved_lyric_id && !order.is_instrumental && !order.has_custom_lyric && !order.is_preview && order.sandbox_market !== 'IT_TEST' && !order.gift?.is_test && order.gift?.music_source !== 'existing' && (
+                        <>
+                          <Button size="sm" variant="outline" disabled={!!lyricsNoticeBusy}
+                            onClick={() => manageLyricsNotice(order.id,'send')}
+                            className="min-w-0 h-auto min-h-10 whitespace-normal flex-1 sm:flex-none text-xs sm:text-sm">
+                            Solicitar aviso único das letras
+                          </Button>
+                          <Button size="sm" variant="outline" disabled={!!lyricsNoticeBusy}
+                            onClick={() => manageLyricsNotice(order.id,'status')}
+                            className="min-w-0 h-auto min-h-10 whitespace-normal flex-1 sm:flex-none text-xs sm:text-sm">
+                            Conferir e-mail
+                          </Button>
+                          {getLyricsWhatsAppLink(order) && <Button size="sm" variant="outline" asChild className="min-w-0 h-auto min-h-10 whitespace-normal flex-1 sm:flex-none text-xs sm:text-sm">
+                            <a href={getLyricsWhatsAppLink(order)!} target="_blank" rel="noopener noreferrer">Avisar pelo WhatsApp</a>
+                          </Button>}
+                          {lyricsNoticeStatus[order.id] && <p role="status" className="basis-full text-xs text-muted-foreground">{lyricsNoticeStatus[order.id]}</p>}
+                        </>
                       )}
                       <Button variant="outline" size="sm" asChild className="min-w-0 h-auto min-h-10 whitespace-normal flex-1 sm:flex-none text-xs sm:text-sm">
                         <Link to={`/pedido/${order.id}`}>
