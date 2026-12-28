@@ -740,6 +740,45 @@ export type Database = {
           },
         ]
       }
+      lyrics_ready_email_outbox: {
+        Row: {
+          claimed_at: string | null
+          created_at: string
+          last_error_code: string | null
+          order_id: string
+          provider_id: string | null
+          state: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          claimed_at?: string | null
+          created_at?: string
+          last_error_code?: string | null
+          order_id: string
+          provider_id?: string | null
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          claimed_at?: string | null
+          created_at?: string
+          last_error_code?: string | null
+          order_id?: string
+          provider_id?: string | null
+          state?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lyrics_ready_email_outbox_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       meta_capi_events: {
         Row: {
           event_id: string

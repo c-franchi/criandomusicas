@@ -99,6 +99,13 @@
       "when": 1798475078758,
       "tag": "0013_lyrics_ready_email_outbox",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798475523857,
+      "tag": "0014_apply_pending_lyrics_email_outbox",
+      "breakpoints": true
     }
   ]
 }
