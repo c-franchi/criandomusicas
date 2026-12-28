@@ -161,12 +161,15 @@ const CreateSong = () => {
   // Carregar dados do briefing OU order existente (voucher flow)
   useEffect(() => {
     if (authLoading) return;
+    const urlOrderId = searchParams.get('orderId');
     if (!user) {
-      navigate('/auth');
+      // Restore the exact requested order after password or Google login.
+      const returnTo = urlOrderId && /^[0-9a-f-]{36}$/i.test(urlOrderId)
+        ? '/auth?redirect=' + encodeURIComponent('/criar-musica?orderId=' + urlOrderId)
+        : '/auth';
+      navigate(returnTo, { replace: true });
       return;
     }
-
-    const urlOrderId = searchParams.get('orderId');
     
     // VOUCHER FLOW: Se tem orderId na URL, buscar order e letras existentes
     if (urlOrderId) {

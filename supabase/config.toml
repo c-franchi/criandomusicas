@@ -110,3 +110,6 @@ verify_jwt = false
 
 [functions.stripe-it-live-webhook]
 verify_jwt = false
+
+[functions.notify-lyrics-ready]
+verify_jwt = false
