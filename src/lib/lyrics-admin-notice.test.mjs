@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {transformSync} from 'esbuild';
-let permitted=false, signedIn=true, notifyCalls=0, statusRow=null, providerCalls=0, handler;
+let permitted=false, signedIn=true, notifyCalls=0, statusRow=null, providerCalls=0, providerDenied=false, handler;
 globalThis.Deno={env:{get:()=> 'fixture'}};
 globalThis.__noticeFixture={
   serve: h=>{handler=h},
@@ -10,7 +10,7 @@ globalThis.__noticeFixture={
   authError:(_cors,status=401)=>new Response(null,{status}),
   notifyLyricsReady:async()=>{notifyCalls++;return{state:'accepted',messageId:'fixture-provider'}} ,
   approvalUrl:id=>{if(!/^[0-9a-f-]{36}$/.test(id))throw Error('invalid');return 'https://fixture.invalid'},
-  fetch:async()=>{providerCalls++;return new Response(JSON.stringify({last_event:'delivered',to:['private@example.invalid'],html:'never expose'}),{status:200})},
+  fetch:async()=>{providerCalls++;if(providerDenied)return new Response(JSON.stringify({name:'restricted_api_key',message:'fixture'}),{status:401});return new Response(JSON.stringify({last_event:'delivered',to:['private@example.invalid'],html:'never expose'}),{status:200})},
 };
 const code=readFileSync(new URL('../../supabase/functions/notify-lyrics-ready/index.ts',import.meta.url),'utf8')
  .replace(/^import .*http\/server.ts.*$/m,'const {serve}=globalThis.__noticeFixture;')
@@ -33,4 +33,14 @@ test('status query does not send; exact prior provider record returns only allow
  statusRow={state:'accepted',provider_id:'fixture-provider'};
  assert.deepEqual(await (await call('status')).json(),{state:'accepted',providerStatus:'delivered'});
  assert.equal(providerCalls,1);assert.equal(notifyCalls,1);
+});
+
+test('sending-only key GET restriction preserves accepted state and never sends again',async()=>{
+ providerDenied=true;
+ try {
+  statusRow={state:'accepted',provider_id:'fixture-provider'};
+  const before=notifyCalls;
+  assert.deepEqual(await (await call('status')).json(),{state:'accepted',providerStatus:'unavailable'});
+  assert.equal(notifyCalls,before);
+ } finally {providerDenied=false;}
 });

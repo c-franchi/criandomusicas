@@ -566,7 +566,7 @@ const AdminDashboard = () => {
         delivered:'E-mail entregue ao servidor do destinatário.', bounced:'E-mail devolvido; verificar o endereço.',
         delivery_delayed:'Entrega adiada pelo provedor.', suppressed:'E-mail suprimido pelo provedor.',
         complained:'Destinatário sinalizou spam; não reenviar.', opened:'Provedor registrou abertura (não comprova leitura).',
-        clicked:'Provedor registrou clique (não comprova aprovação).', sent:'E-mail em envio.', unavailable:'Provedor aceitou; consulta de entrega indisponível.',
+        clicked:'Provedor registrou clique (não comprova aprovação).', sent:'E-mail em envio.', unavailable:'Provedor aceitou o envio; consulta de entrega indisponível. Não reenviar; confira no painel Resend.',
       };
       const message=labels[data.providerStatus]||labels[data.state]||'Status de entrega não confirmado.';
       setLyricsNoticeStatus(old=>({...old,[orderId]:message}));
@@ -1788,7 +1788,7 @@ const AdminDashboard = () => {
                           <Button size="sm" variant="outline" disabled={!!lyricsNoticeBusy}
                             onClick={() => manageLyricsNotice(order.id,'send')}
                             className="min-w-0 h-auto min-h-10 whitespace-normal flex-1 sm:flex-none text-xs sm:text-sm">
-                            Enviar aviso das letras
+                            Solicitar aviso único das letras
                           </Button>
                           <Button size="sm" variant="outline" disabled={!!lyricsNoticeBusy}
                             onClick={() => manageLyricsNotice(order.id,'status')}

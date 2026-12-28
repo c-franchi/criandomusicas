@@ -8,7 +8,9 @@ create table public.lyrics_ready_email_outbox (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+--> statement-breakpoint
 alter table public.lyrics_ready_email_outbox enable row level security;
+--> statement-breakpoint
 revoke all on table public.lyrics_ready_email_outbox from public, anon, authenticated;
+--> statement-breakpoint
 grant select,insert,update on table public.lyrics_ready_email_outbox to service_role;
-
