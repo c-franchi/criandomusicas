@@ -25,6 +25,7 @@ export type Database = {
           storage_path: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_sec?: number | null
@@ -62,6 +63,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           audio_type?: string
           audio_url: string
@@ -114,6 +116,7 @@ export type Database = {
           suggested_emotion: string | null
           suggested_music_type: string | null
         }
+        ComputedFields: never
         Insert: {
           calculation_rule?: string | null
           created_at?: string | null
@@ -168,6 +171,7 @@ export type Database = {
           ip_address: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           consent_type: Database["public"]["Enums"]["consent_type"]
           created_at?: string
@@ -204,6 +208,7 @@ export type Database = {
           to_user_id: string | null
           transfer_code: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string | null
@@ -255,6 +260,7 @@ export type Database = {
           status: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           campaign_id?: string | null
           campaign_type: string
@@ -294,6 +300,7 @@ export type Database = {
           payload: Json | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_type: string
@@ -328,6 +335,7 @@ export type Database = {
           is_active: boolean
           label: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -355,6 +363,7 @@ export type Database = {
           shipping_fee_cents: number | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           physical_enabled?: boolean
@@ -391,6 +400,7 @@ export type Database = {
           read_at: string | null
           request_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email_error?: string | null
@@ -447,6 +457,7 @@ export type Database = {
           voucher_code: string | null
           voucher_id: string | null
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           amount_cents: number
@@ -503,6 +514,7 @@ export type Database = {
           session_id: string | null
           type: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_id: string
@@ -530,6 +542,7 @@ export type Database = {
           product_id: string
           unit_amount: number
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           active?: boolean
@@ -564,7 +577,7 @@ export type Database = {
           gift_id: string | null
           gift_snapshot: Json | null
           id: string
-          items: Json
+          items: NonNullable<Json>
           last_error: string | null
           livemode: boolean
           market: string
@@ -577,6 +590,7 @@ export type Database = {
           stripe_session_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           amount_cents: number
@@ -588,7 +602,7 @@ export type Database = {
           gift_id?: string | null
           gift_snapshot?: Json | null
           id?: string
-          items: Json
+          items: NonNullable<Json>
           last_error?: string | null
           livemode?: boolean
           market?: string
@@ -612,7 +626,7 @@ export type Database = {
           gift_id?: string | null
           gift_snapshot?: Json | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           last_error?: string | null
           livemode?: boolean
           market?: string
@@ -664,6 +678,7 @@ export type Database = {
           result: string | null
           session_id: string | null
         }
+        ComputedFields: never
         Insert: {
           event_id: string
           event_type: string
@@ -692,6 +707,7 @@ export type Database = {
           title: string | null
           version: string
         }
+        ComputedFields: never
         Insert: {
           approved_at?: string | null
           body: string
@@ -734,6 +750,7 @@ export type Database = {
           sent_at: string
           transaction_id: string
         }
+        ComputedFields: never
         Insert: {
           event_id: string
           event_name: string
@@ -762,6 +779,7 @@ export type Database = {
           gift_id: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           actor_id?: string | null
           created_at?: string
@@ -799,12 +817,12 @@ export type Database = {
           created_at: string
           dedication: string
           delivery_channel: string
-          details: Json
+          details: NonNullable<Json>
           duration_seconds: number | null
           has_card: boolean
           id: string
           is_test: boolean
-          lyric_cues: Json
+          lyric_cues: NonNullable<Json>
           lyrics_generation_started_at: string | null
           music_source: string
           occasion: string
@@ -833,6 +851,7 @@ export type Database = {
           voucher_code: string | null
           voucher_discount_cents: number
         }
+        ComputedFields: never
         Insert: {
           admin_message?: string | null
           amount_cents?: number | null
@@ -845,12 +864,12 @@ export type Database = {
           created_at?: string
           dedication?: string
           delivery_channel?: string
-          details?: Json
+          details?: NonNullable<Json>
           duration_seconds?: number | null
           has_card?: boolean
           id?: string
           is_test?: boolean
-          lyric_cues?: Json
+          lyric_cues?: NonNullable<Json>
           lyrics_generation_started_at?: string | null
           music_source: string
           occasion?: string
@@ -861,7 +880,7 @@ export type Database = {
           plan_id?: string | null
           product: string
           production_order_id?: string | null
-          public_alias?: string | null
+          public_alias?: never
           public_token?: string
           receipt_path?: string | null
           recipient_name?: string
@@ -891,12 +910,12 @@ export type Database = {
           created_at?: string
           dedication?: string
           delivery_channel?: string
-          details?: Json
+          details?: NonNullable<Json>
           duration_seconds?: number | null
           has_card?: boolean
           id?: string
           is_test?: boolean
-          lyric_cues?: Json
+          lyric_cues?: NonNullable<Json>
           lyrics_generation_started_at?: string | null
           music_source?: string
           occasion?: string
@@ -907,7 +926,7 @@ export type Database = {
           plan_id?: string | null
           product?: string
           production_order_id?: string | null
-          public_alias?: string | null
+          public_alias?: never
           public_token?: string
           receipt_path?: string | null
           recipient_name?: string
@@ -967,6 +986,7 @@ export type Database = {
           title: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           error_message?: string | null
@@ -1050,6 +1070,7 @@ export type Database = {
           voice_type: string | null
           voucher_code: string | null
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           approved_lyric_id?: string | null
@@ -1181,6 +1202,7 @@ export type Database = {
           qr_code_url: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1217,6 +1239,7 @@ export type Database = {
           stripe_price_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           credits?: number | null
@@ -1265,6 +1288,7 @@ export type Database = {
           user_id: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -1308,6 +1332,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth: string
           created_at?: string
@@ -1342,6 +1367,7 @@ export type Database = {
           user_id: string
           video_url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1386,6 +1412,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           allow_music_sample?: boolean | null
           comment?: string | null
@@ -1416,6 +1443,7 @@ export type Database = {
           is_active: boolean
           job_name: string
         }
+        ComputedFields: never
         Insert: {
           credential?: string
           is_active?: boolean
@@ -1443,6 +1471,7 @@ export type Database = {
           send_days_before: number
           updated_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           cta_text?: string | null
@@ -1486,6 +1515,7 @@ export type Database = {
           user_agent: string | null
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           event_type: string
@@ -1528,6 +1558,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
           id?: boolean
@@ -1557,6 +1588,7 @@ export type Database = {
           updated_at: string
           version: number | null
         }
+        ComputedFields: never
         Insert: {
           allow_home_display?: boolean | null
           audio_url?: string | null
@@ -1601,6 +1633,7 @@ export type Database = {
           transcript_text: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           audio_id: string
           created_at?: string
@@ -1643,6 +1676,7 @@ export type Database = {
           used_credits: number | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string | null
           expires_at?: string | null
@@ -1678,6 +1712,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1702,6 +1737,7 @@ export type Database = {
           sort_order: number | null
           video_order_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_name?: string | null
@@ -1747,6 +1783,7 @@ export type Database = {
           user_id: string
           video_type: string
         }
+        ComputedFields: never
         Insert: {
           amount?: number
           completed_at?: string | null
@@ -1798,6 +1835,7 @@ export type Database = {
           user_id: string
           voucher_id: string
         }
+        ComputedFields: never
         Insert: {
           discount_applied: number
           id?: string
@@ -1848,6 +1886,7 @@ export type Database = {
           valid_from: string | null
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string | null
