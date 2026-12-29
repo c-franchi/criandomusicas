@@ -35,11 +35,13 @@ import { supabase } from "@/integrations/supabase/client";
 import ReviewForm from "@/components/ReviewForm";
 import ReactionVideoUpload from "@/components/ReactionVideoUpload";
 import { formatLocalizedDate } from "@/lib/i18n-format";
+import { recordTrackDownloadClick } from "@/lib/download-click-analytics";
+import type { Database } from "@/integrations/supabase/types";
 
 interface OrderData {
   id: string;
-  status: string;
-  payment_status: string;
+  status: Database["public"]["Enums"]["order_status"];
+  payment_status: Database["public"]["Enums"]["payment_status"];
   created_at: string;
   music_type: string;
   music_style: string;
@@ -57,6 +59,8 @@ interface OrderData {
   has_custom_lyric: boolean | null;
   plan_id: string | null;
   pix_rejection_reason: string | null;
+  is_preview: boolean | null;
+  sandbox_market: string | null;
 }
 
 interface LyricData {
@@ -337,6 +341,8 @@ const OrderDetails = () => {
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+    // Preserve the immediate native download; recording must never block it.
+    void recordTrackDownloadClick(supabase, order, trackToDownload, user?.id, !!isAdmin);
     toast({ title: t('orderDetails.music.download') + '!' });
   };
 
