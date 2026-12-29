@@ -249,43 +249,6 @@ export type Database = {
           },
         ]
       }
-      download_click_analytics: {
-        Row: {
-          created_at: string
-          id: string
-          order_id: string
-          track_id: string | null
-        }
-        ComputedFields: never
-        Insert: {
-          created_at?: string
-          id?: string
-          order_id: string
-          track_id?: string | null
-        }
-        Update: {
-          created_at?: string
-          id?: string
-          order_id?: string
-          track_id?: string | null
-        }
-        Relationships: [
-          {
-            foreignKeyName: "download_click_analytics_order_id_fkey"
-            columns: ["order_id"]
-            isOneToOne: false
-            referencedRelation: "orders"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "download_click_analytics_track_id_fkey"
-            columns: ["track_id"]
-            isOneToOne: false
-            referencedRelation: "tracks"
-            referencedColumns: ["id"]
-          },
-        ]
-      }
       email_campaign_logs: {
         Row: {
           campaign_id: string | null
