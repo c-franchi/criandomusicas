@@ -50,7 +50,7 @@ const ShareAnalytics = () => {
   const stats = [
     { label: 'Ações de compartilhar', value: totals.share, Icon: Share2 },
     { label: 'Visualizações do link', value: totals.view, Icon: Eye },
-    { label: 'Inícios de reprodução', value: totals.play, Icon: Play },
+    { label: 'Cliques em reproduzir', value: totals.play, Icon: Play },
     { label: 'Cliques em baixar', value: source.downloadAvailable ? totals.download_click : '—', Icon: Download },
     { label: 'Cliques em criar música', value: totals.cta_click, Icon: MousePointer },
     { label: 'Cliques CTA / visualizações', value: ratio, Icon: TrendingUp },
@@ -68,7 +68,7 @@ const ShareAnalytics = () => {
         <div className="flex flex-wrap gap-2" aria-label="Filtrar por mercado">
           {MARKETS.map(item => <Button key={item.value} size="sm" variant={market === item.value ? 'default' : 'outline'} aria-pressed={market === item.value} onClick={() => { setMarket(item.value); setPage(0); }}>{item.label}</Button>)}
         </div>
-        <p className="text-xs text-muted-foreground leading-relaxed">Somente pedidos reais pagos e prontos/concluídos. Testes, prévias e pedidos sem pagamento confirmado não entram. São eventos, não pessoas únicas: compartilhar não confirma envio a um destinatário; reprodução não garante que ouviu até o fim; baixar registra a ação de iniciar o download, não o arquivo salvo. Os cliques em baixar são contabilizados a partir da ativação dessa função, sem histórico retroativo.</p>
+        <p className="text-xs text-muted-foreground leading-relaxed">Somente pedidos reais pagos e prontos/concluídos. Testes, prévias e pedidos sem pagamento confirmado não entram. São eventos, não pessoas únicas: compartilhar não confirma envio a um destinatário; clicar em reproduzir não garante que o áudio tocou ou foi ouvido até o fim; baixar registra a ação de iniciar o download, não o arquivo salvo. Os cliques em baixar são contabilizados a partir da ativação dessa função, sem histórico retroativo.</p>
         {!source.downloadAvailable && <p role="alert" className="text-sm text-amber-700 dark:text-amber-400">Contagem de cliques em baixar indisponível no momento. Os outros indicadores continuam disponíveis.</p>}
       </div>
 
@@ -85,7 +85,7 @@ const ShareAnalytics = () => {
               <div className="flex flex-wrap items-start justify-between gap-2"><div className="min-w-0"><p className="font-medium text-sm break-words">{row.title}</p><p className="text-xs text-muted-foreground font-mono">#{row.id.slice(0, 8)}</p></div><span className="text-xs rounded-full px-2 py-1 bg-muted break-words">{MARKET_NAMES[row.market]}</span></div>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-2 min-w-0">
                 {[
-                  ['Compartilhar', row.counts.share], ['Visualizações', row.counts.view], ['Inícios de reprodução', row.counts.play], ['Cliques em baixar', source.downloadAvailable ? row.counts.download_click : '—'],
+                  ['Compartilhar', row.counts.share], ['Visualizações', row.counts.view], ['Cliques em reproduzir', row.counts.play], ['Cliques em baixar', source.downloadAvailable ? row.counts.download_click : '—'],
                 ].map(([label, value]) => <div key={label} className="min-w-0 rounded bg-muted/50 px-2 py-2"><p className="font-semibold tabular-nums">{value}</p><p className="text-xs text-muted-foreground break-words">{label}</p></div>)}
               </div>
               <p className="text-xs text-muted-foreground">Último evento: {row.latest ? timeFormat.format(new Date(row.latest)) : 'Nenhum registrado'}</p>
@@ -99,7 +99,7 @@ const ShareAnalytics = () => {
         <CartesianGrid strokeDasharray="3 3" opacity={0.3} /><XAxis dataKey="date" fontSize={10} tickLine={false} interval="preserveStartEnd" /><YAxis fontSize={10} tickLine={false} allowDecimals={false} />
         <Tooltip contentStyle={{ backgroundColor: 'hsl(var(--card))', border: '1px solid hsl(var(--border))', borderRadius: '8px' }} /><Legend />
         <Line type="monotone" dataKey="view" name="Visualizações" stroke="#8B5CF6" strokeWidth={2} dot={false} />
-        <Line type="monotone" dataKey="play" name="Início de reprodução" stroke="#22C55E" strokeWidth={2} dot={false} />
+        <Line type="monotone" dataKey="play" name="Clique em reproduzir" stroke="#22C55E" strokeWidth={2} dot={false} />
         <Line type="monotone" dataKey="cta_click" name="CTA" stroke="#F97316" strokeWidth={2} dot={false} />
         <Line type="monotone" dataKey="share" name="Compartilhar" stroke="#3B82F6" strokeWidth={2} dot={false} />
         {source.downloadAvailable && <Line type="monotone" dataKey="download_click" name="Cliques em baixar" stroke="#0D9488" strokeWidth={2} dot={false} />}
