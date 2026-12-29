@@ -249,6 +249,43 @@ export type Database = {
           },
         ]
       }
+      download_click_analytics: {
+        Row: {
+          created_at: string
+          id: string
+          order_id: string
+          track_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          order_id: string
+          track_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          order_id?: string
+          track_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "download_click_analytics_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: false
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "download_click_analytics_track_id_fkey"
+            columns: ["track_id"]
+            isOneToOne: false
+            referencedRelation: "tracks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_campaign_logs: {
         Row: {
           campaign_id: string | null
@@ -1439,6 +1476,79 @@ export type Database = {
           },
         ]
       }
+      review_reminder_outbox: {
+        Row: {
+          attempt_count: number
+          channel: string | null
+          claimed_at: string | null
+          created_at: string
+          expires_at: string
+          last_error_code: string | null
+          next_attempt_at: string
+          order_id: string
+          provider_id: string | null
+          ready_at: string
+          state: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempt_count?: number
+          channel?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          expires_at: string
+          last_error_code?: string | null
+          next_attempt_at?: string
+          order_id: string
+          provider_id?: string | null
+          ready_at: string
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          attempt_count?: number
+          channel?: string | null
+          claimed_at?: string | null
+          created_at?: string
+          expires_at?: string
+          last_error_code?: string | null
+          next_attempt_at?: string
+          order_id?: string
+          provider_id?: string | null
+          ready_at?: string
+          state?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_reminder_outbox_order_id_fkey"
+            columns: ["order_id"]
+            isOneToOne: true
+            referencedRelation: "orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      review_reminder_settings: {
+        Row: {
+          dispatch_enabled: boolean
+          eligible_ready_from: string
+          singleton: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          dispatch_enabled?: boolean
+          eligible_ready_from?: string
+          singleton?: boolean
+        }
+        Update: {
+          dispatch_enabled?: boolean
+          eligible_ready_from?: string
+          singleton?: boolean
+        }
+        Relationships: []
+      }
       reviews: {
         Row: {
           allow_music_sample: boolean | null
@@ -2023,6 +2133,12 @@ export type Database = {
       it_test_begin_checkout: {
         Args: { p_order: string; p_owner: string }
         Returns: Json
+      }
+      list_review_reminder_candidates: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          order_id: string
+        }[]
       }
       musical_gift_action: {
         Args: { p_action: string; p_data?: Json; p_id: string }

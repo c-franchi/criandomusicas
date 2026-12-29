@@ -120,6 +120,13 @@
       "when": 1798564501000,
       "tag": "0016_download_click_analytics",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1798565332222,
+      "tag": "0017_apply_pending_review_reminder_and_download_clicks",
+      "breakpoints": true
     }
   ]
 }
